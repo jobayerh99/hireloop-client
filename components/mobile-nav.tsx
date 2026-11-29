@@ -85,7 +85,7 @@ export function MobileNav({ pathname }: { pathname: string | null }) {
           <Button
             variant="outline"
             render={
-              <Link href="/login" onClick={() => setOpen(false)} />
+              <Link href="/sign-in" onClick={() => setOpen(false)} />
             }
             className="h-12 w-full rounded-xl border-white/15 bg-transparent text-base font-semibold text-white hover:bg-white/5 hover:text-white dark:border-white/15 dark:bg-transparent dark:hover:bg-white/5"
           >
@@ -93,7 +93,7 @@ export function MobileNav({ pathname }: { pathname: string | null }) {
           </Button>
           <Button
             render={
-              <Link href="/signup" onClick={() => setOpen(false)} />
+              <Link href="/sign-up" onClick={() => setOpen(false)} />
             }
             className="h-12 w-full rounded-xl bg-brand text-base font-medium text-brand-foreground shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] ring-1 ring-black/10 hover:bg-brand-hover"
           >

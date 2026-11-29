@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Manrope, Space_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Geist,
+  Geist_Mono,
+  Manrope,
+  Space_Mono,
+  Plus_Jakarta_Sans,
+  Instrument_Sans,
+  Inter_Tight,
+} from "next/font/google";
 import { SiteHeader, SiteHeaderView } from "@/components/site-header";
 import "./globals.css";
 
@@ -30,6 +38,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
+  subsets: ["latin"],
+});
+
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight-sans",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "HireLoop — Find your next role",
   description:
@@ -40,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`dark ${geistSans.variable} ${geistMono.variable} ${manrope.variable} ${spaceMono.variable} ${plusJakartaSans.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${manrope.variable} ${spaceMono.variable} ${plusJakartaSans.variable} ${instrumentSans.variable} ${interTight.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-page text-foreground">
         <Suspense fallback={<SiteHeaderView pathname={null} />}>

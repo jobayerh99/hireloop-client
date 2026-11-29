@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import {
-  Search,
-  MapPin,
-  Briefcase,
-  TrendingUp,
-  Users,
-  Star,
-  Sparkles,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { MapPin } from "lucide-react";
 
 import globeImg from "@/app/images/globe.png";
+import { BadgeIcon } from "@/components/badge-icon";
+import {
+  ActiveJobsIcon,
+  CompaniesIcon,
+  JobSeekersIcon,
+  SatisfactionIcon,
+  SearchIcon,
+} from "@/components/hero-icons";
 
 const TRENDING_POSITIONS = [
   "Product Designer",
@@ -22,28 +23,29 @@ const TRENDING_POSITIONS = [
 
 const STATS = [
   {
-    icon: Briefcase,
+    icon: ActiveJobsIcon,
     value: "50K",
     label: "Active Jobs",
   },
   {
-    icon: TrendingUp,
+    icon: CompaniesIcon,
     value: "12K",
     label: "Companies",
   },
   {
-    icon: Users,
+    icon: JobSeekersIcon,
     value: "2M",
     label: "Job Seekers",
   },
   {
-    icon: Star,
+    icon: SatisfactionIcon,
     value: "97%",
-    label: "Satisfication Rate",
+    label: "Satisfaction Rate",
   },
 ];
 
 export function HeroSection() {
+  const router = useRouter();
   const [jobQuery, setJobQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
 
@@ -52,7 +54,7 @@ export function HeroSection() {
     const params = new URLSearchParams();
     if (jobQuery.trim()) params.set("query", jobQuery.trim());
     if (locationQuery.trim()) params.set("location", locationQuery.trim());
-    window.location.href = `/browse${params.toString() ? `?${params.toString()}` : ""}`;
+    router.push(`/jobs${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
   const handleTrendingClick = (position: string) => {
@@ -60,123 +62,113 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-page pt-8 sm:pt-14 pb-20 sm:pb-32 font-sans">
-      {/* Figma Hero Background: globe.png */}
+    <section className="relative isolate w-full pt-14 font-sans sm:pt-20 lg:pt-[164px]">
+      {/* Hero background artwork (globe + glow) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-8 sm:-top-14 -z-10 flex justify-center overflow-hidden select-none"
+        className="pointer-events-none absolute inset-x-0 -top-[92px] -z-10 flex h-[calc(100%+92px)] justify-center overflow-hidden select-none lg:-top-[110px] lg:h-[calc(100%+110px)]"
       >
-        <div className="relative w-full max-w-[1440px] shrink-0">
+        <div className="relative aspect-[1440/1882] w-[max(100vw,1440px)] shrink-0 self-start">
           <Image
             src={globeImg}
-            alt="HireLoop hero background globe"
-            priority
+            alt=""
+            fill
+            preload
             quality={100}
-            className="w-full h-auto object-cover sm:object-contain"
+            sizes="(min-width: 640px) 100vw, 1080px"
+            className="object-cover"
           />
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[1320px] flex-col items-center px-4 sm:px-6">
-        {/* ===================== Top Badge ===================== */}
-        <div className="flex items-center gap-3 sm:gap-4 animate-fade-in">
-          {/* Left subtle accent gradient line */}
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 sm:px-6 lg:px-[60px]">
+        {/* ===================== Announcement badge ===================== */}
+        <div className="flex h-10 items-center gap-px sm:h-[50px]">
           <span
             aria-hidden="true"
-            className="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent via-white/20 to-white/60"
+            className="h-px w-10 bg-gradient-to-r from-[#010123] to-[#a8a8a8]/70 sm:w-16"
           />
 
-          {/* Badge Pill */}
-          <div className="group relative inline-flex items-center gap-2.5 rounded-full p-[1px] bg-gradient-to-b from-white/30 via-white/10 to-transparent shadow-[0_0_24px_rgba(92,83,254,0.25)]">
-            <div className="flex items-center gap-2.5 rounded-full bg-gradient-to-b from-[#2E2E30] via-[#161618] to-[#0A0A0C] px-4 py-2 sm:px-5 sm:py-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-tr from-[#FEA613] to-[#FEE45A] text-black shadow-sm">
-                <Sparkles className="h-3 w-3 fill-amber-950 text-amber-950" />
-              </span>
-              <span className="font-space-mono text-xs sm:text-sm font-medium tracking-tight text-white">
-                50,000+ new jobs this month
-              </span>
-            </div>
+          <div className="flex h-10 items-center gap-2 rounded-full border border-[#a8a8a8]/15 bg-[#242424] px-3 shadow-[inset_0_0_6px_6px_rgba(0,0,0,0.1)] sm:h-12 sm:gap-4 sm:px-6">
+            <BadgeIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+            <span className="whitespace-nowrap font-space-mono text-[13px] leading-[1.2] text-white sm:text-[20px]">
+              50,000+ new jobs this month
+            </span>
           </div>
 
-          {/* Right subtle accent gradient line */}
           <span
             aria-hidden="true"
-            className="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent via-white/20 to-white/60"
+            className="h-px w-10 bg-gradient-to-l from-[#010123] to-[#a8a8a8]/70 sm:w-16"
           />
         </div>
 
-        {/* ===================== Hero Title & Subtitle ===================== */}
-        <div className="mt-6 sm:mt-8 max-w-[784px] text-center">
-          <h1 className="font-manrope text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white leading-[1.12]">
+        {/* ===================== Headline ===================== */}
+        <div className="mt-6 w-full max-w-[784px] text-center sm:mt-8">
+          <h1 className="font-manrope text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-white sm:text-[48px] lg:text-[56px]">
             Find Your Dream Job Today
           </h1>
-          <p className="mt-4 sm:mt-5 font-manrope text-base sm:text-lg lg:text-[20px] text-white/70 leading-relaxed max-w-[784px]">
+          <p className="mx-auto mt-4 max-w-[784px] font-manrope text-base leading-[1.6] text-white/70 sm:text-[18px] lg:text-[20px]">
             HireLoop connects top talent with world-class companies. Browse
             thousands of curated opportunities and land your next role — faster.
           </p>
         </div>
 
-        {/* ===================== Interactive Search Box ===================== */}
+        {/* ===================== Search ===================== */}
         <form
           onSubmit={handleSearch}
-          className="mt-8 sm:mt-10 w-full max-w-[784px] rounded-2xl bg-[#101010]/95 p-2 sm:p-2.5 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.1)] transition-all focus-within:border-brand/70 focus-within:ring-2 focus-within:ring-brand/30"
+          className="mt-8 flex w-full max-w-[784px] flex-col rounded-[16px] border border-white/20 bg-[#101010] p-2 transition-colors focus-within:border-white/40 sm:mt-10 sm:h-16 sm:flex-row sm:items-center sm:gap-6 sm:py-2 sm:pl-6 sm:pr-2 lg:mt-12"
         >
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-            {/* Field 1: Job title / skill */}
-            <div className="flex flex-1 items-center gap-3 px-3 py-2 sm:py-1">
-              <Search className="h-5 w-5 shrink-0 text-white/60" />
-              <input
-                type="text"
-                value={jobQuery}
-                onChange={(e) => setJobQuery(e.target.value)}
-                placeholder="Job tilte, skill or company"
-                aria-label="Job title, skill or company"
-                className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-white/40 focus:outline-none"
-              />
-            </div>
-
-            {/* Vertical Separator */}
-            <span
-              aria-hidden="true"
-              className="hidden sm:block h-6 w-px bg-white/20 shrink-0"
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-2 px-2 sm:h-auto sm:px-0">
+            <SearchIcon className="h-6 w-6 shrink-0 text-white" />
+            <input
+              type="text"
+              value={jobQuery}
+              onChange={(e) => setJobQuery(e.target.value)}
+              placeholder="Job title, skill or company"
+              aria-label="Job title, skill or company"
+              className="w-full min-w-0 bg-transparent text-[16px] leading-[1.7] text-white placeholder:text-white/80 focus:outline-none"
             />
-
-            {/* Field 2: Location */}
-            <div className="flex flex-1 items-center gap-3 px-3 py-2 sm:py-1 border-t sm:border-t-0 border-white/10 pt-2 sm:pt-1">
-              <MapPin className="h-5 w-5 shrink-0 text-white/60" />
-              <input
-                type="text"
-                value={locationQuery}
-                onChange={(e) => setLocationQuery(e.target.value)}
-                placeholder="Location or Remote"
-                aria-label="Location or Remote"
-                className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-white/40 focus:outline-none"
-              />
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-[16px] font-semibold text-brand-foreground shadow-[inset_0_2px_4px_rgba(255,255,255,0.25),0_4px_16px_rgba(92,83,254,0.4)] transition-all hover:bg-brand-hover active:scale-[0.98]"
-            >
-              <Search className="h-4 w-4" />
-              <span>Search</span>
-            </button>
           </div>
+
+          <span
+            aria-hidden="true"
+            className="h-px w-full shrink-0 bg-white/20 sm:h-[23px] sm:w-px"
+          />
+
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-2 px-2 sm:h-auto sm:px-0">
+            <MapPin className="h-6 w-6 shrink-0 text-white" strokeWidth={1.5} />
+            <input
+              type="text"
+              value={locationQuery}
+              onChange={(e) => setLocationQuery(e.target.value)}
+              placeholder="Location or Remote"
+              aria-label="Location or Remote"
+              className="w-full min-w-0 bg-transparent text-[16px] leading-[1.7] text-white placeholder:text-white/80 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            aria-label="Search jobs"
+            className="mt-2 flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] bg-brand text-[16px] font-semibold text-white transition-colors hover:bg-brand-hover sm:mt-0 sm:w-12"
+          >
+            <SearchIcon className="h-6 w-6" />
+            <span className="sm:hidden">Search</span>
+          </button>
         </form>
 
-        {/* ===================== Trending Positions ===================== */}
-        <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm">
-          <span className="font-manrope text-white/70 font-normal">
+        {/* ===================== Trending ===================== */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6 sm:gap-4">
+          <span className="font-manrope text-sm leading-[1.3] text-white/70 sm:text-[16px]">
             Trending Position
           </span>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {TRENDING_POSITIONS.map((pos) => (
               <button
                 key={pos}
                 type="button"
                 onClick={() => handleTrendingClick(pos)}
-                className="rounded-full bg-[#1A1A1B] border border-white/10 px-3.5 py-1 text-xs sm:text-sm text-white/90 transition-all hover:border-white/30 hover:bg-[#252528] hover:text-white active:scale-95"
+                className="flex h-[33px] items-center rounded-full border border-white/10 bg-[#1a1a1b] px-3 font-manrope text-[14px] leading-[1.5] text-white transition-colors hover:border-white/25 hover:bg-[#252528]"
               >
                 {pos}
               </button>
@@ -184,39 +176,28 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* ===================== Stats Section ===================== */}
-        <div className="mt-20 sm:mt-28 w-full max-w-[1320px]">
-          {/* Subheading */}
-          <h2 className="mx-auto max-w-[600px] text-center font-manrope text-2xl sm:text-3xl lg:text-[40px] font-medium leading-snug text-white/70">
+        {/* ===================== Stats ===================== */}
+        <div className="mt-24 w-full pt-12 pb-16 sm:mt-40 sm:pt-16 sm:pb-20 lg:mt-[286px] lg:pt-[72px] lg:pb-[72px]">
+          <h2 className="mx-auto max-w-[600px] text-center font-instrument text-[28px] font-medium leading-[1.3] tracking-[-0.5px] text-white/70 sm:text-[32px] lg:text-[40px] lg:tracking-[-1px]">
             Assisting over 15,000 job seekers find their dream positions.
           </h2>
 
-          {/* 4 Cards Grid */}
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {STATS.map((stat, idx) => {
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:mt-12 xl:grid-cols-4">
+            {STATS.map((stat) => {
               const Icon = stat.icon;
+
               return (
                 <div
-                  key={idx}
-                  className="group relative flex h-[254px] flex-col justify-between rounded-2xl bg-gradient-to-b from-[#141416]/95 via-[#0D0D10]/95 to-[#040406]/95 border border-white/10 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_12px_36px_rgba(92,83,254,0.15)]"
+                  key={stat.label}
+                  className="flex h-[254px] flex-col rounded-[16px] border border-white/10 bg-gradient-to-b from-[#313131] to-[#010102] p-6"
                 >
-                  {/* Subtle top card glow */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                  />
+                  <Icon className="h-6 w-6 shrink-0 text-white" />
 
-                  {/* Icon */}
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white ring-1 ring-white/10 transition-colors group-hover:bg-brand group-hover:ring-brand/50 group-hover:text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
-
-                  {/* Numbers & Label */}
-                  <div>
-                    <div className="font-jakarta text-4xl sm:text-5xl font-semibold tracking-tight text-white">
+                  <div className="mt-[72px]">
+                    <div className="font-jakarta text-[56px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                       {stat.value}
                     </div>
-                    <div className="mt-2 font-manrope text-base sm:text-lg text-white/70">
+                    <div className="mt-4 font-inter-tight text-[18px] leading-[1.65] text-white">
                       {stat.label}
                     </div>
                   </div>
