@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, Eye, EyeOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,28 +16,97 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
 
 const SignUpPage = () => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState("");
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Better Auth registration will be implemented here.
+    const formData = new FormData(e.currentTarget);
+
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+
+    setIsLoading(true);
+    setMessage("");
+
+    try {
+      const { data, error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        callbackURL: "/",
+      });
+
+      if (error) {
+        setIsError(true);
+        setMessage(error.message || "Unable to create your account.");
+        return;
+      }
+
+      setIsError(false);
+      setMessage("Account created successfully!");
+
+      router.push("/");
+      router.refresh();
+
+    } catch (error) {
+      console.error("Signup error:", error);
+
+      setIsError(true);
+      setMessage("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSocialLogin = async (provider: "google" | "github") => {
+    setSocialLoading(provider);
+    setMessage("");
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider,
+        callbackURL: "/",
+      });
+
+      if (error) {
+        setIsError(true);
+        setMessage(error.message || `${provider} login failed.`);
+        setSocialLoading("");
+      }
+    } catch (error) {
+      console.error(`${provider} login error:`, error);
+
+      setIsError(true);
+      setMessage("Social login failed. Please try again.");
+      setSocialLoading("");
+    }
   };
 
   return (
     <main className="relative isolate flex min-h-[calc(100svh_-_92px)] items-center justify-center overflow-hidden bg-page px-4 py-10 font-sans sm:min-h-[calc(100svh_-_102px)] sm:py-12 lg:min-h-[calc(100svh_-_110px)]">
+
       {/* Background Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-brand/10 blur-[120px]"
+        className="pointer-events-none absolute -top-10 left-1/2 h-[900px] w-[700px] -translate-x-1/2 rounded-full bg-brand/20 blur-[120px]"
       />
 
       {/* Sign Up Card */}
       <Card className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#101012]/90 shadow-[0_25px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+
         <CardHeader className="space-y-5 px-6 pb-6 pt-8 sm:px-8 sm:pt-9">
+
           {/* Logo */}
           <Link
             href="/"
@@ -64,8 +135,10 @@ const SignUpPage = () => {
         </CardHeader>
 
         <CardContent className="space-y-6 px-6 pb-8 sm:px-8 sm:pb-9">
+
           {/* Sign Up Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
+
             {/* Full Name */}
             <div className="space-y-2">
               <Label htmlFor="name" className="text-sm font-medium text-white/80">
@@ -79,6 +152,7 @@ const SignUpPage = () => {
                 placeholder="Enter your full name"
                 autoComplete="name"
                 required
+                disabled={isLoading}
                 className="h-12 rounded-xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/30 transition-all hover:border-white/20 focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/20"
               />
             </div>
@@ -99,6 +173,7 @@ const SignUpPage = () => {
                 placeholder="you@example.com"
                 autoComplete="email"
                 required
+                disabled={isLoading}
                 className="h-12 rounded-xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/30 transition-all hover:border-white/20 focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/20"
               />
             </div>
@@ -119,7 +194,10 @@ const SignUpPage = () => {
                   type={showPassword ? "text" : "password"}
                   placeholder="Create a password"
                   autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
                   required
+                  disabled={isLoading}
                   className="h-12 rounded-xl border-white/10 bg-white/5 px-4 pr-12 text-white placeholder:text-white/30 transition-all hover:border-white/20 focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/20"
                 />
 
@@ -139,53 +217,26 @@ const SignUpPage = () => {
               </div>
             </div>
 
-            {/* Confirm Password */}
-            <div className="space-y-2">
-              <Label
-                htmlFor="confirmPassword"
-                className="text-sm font-medium text-white/80"
+            {/* Feedback */}
+            {message && (
+              <p
+                role="status"
+                aria-live="polite"
+                className={`text-sm ${isError ? "text-red-400" : "text-green-400"
+                  }`}
               >
-                Confirm password
-              </Label>
-
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Confirm your password"
-                  autoComplete="new-password"
-                  required
-                  className="h-12 rounded-xl border-white/10 bg-white/5 px-4 pr-12 text-white placeholder:text-white/30 transition-all hover:border-white/20 focus-visible:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/20"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  aria-label={
-                    showConfirmPassword
-                      ? "Hide confirm password"
-                      : "Show confirm password"
-                  }
-                  aria-pressed={showConfirmPassword}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/40 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
+                {message}
+              </p>
+            )}
 
             {/* Submit Button */}
             <Button
               type="submit"
+              disabled={isLoading || !!socialLoading}
               className="h-12 w-full rounded-xl bg-brand text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 hover:bg-brand-hover hover:shadow-brand/30 active:translate-y-0"
             >
-              Create account
-              <ArrowRight className="ml-2 h-4 w-4" />
+              {isLoading ? "Creating account..." : "Create account"}
+              {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
           </form>
 
@@ -202,10 +253,13 @@ const SignUpPage = () => {
 
           {/* Social Login */}
           <div className="grid grid-cols-2 gap-3">
+
             {/* Google */}
             <Button
               type="button"
               variant="outline"
+              disabled={isLoading || !!socialLoading}
+              onClick={() => handleSocialLogin("google")}
               className="h-11 rounded-xl border-white/15 bg-white/5 text-white transition-all hover:border-white/25 hover:bg-white/10 hover:text-white"
             >
               <svg
@@ -233,13 +287,15 @@ const SignUpPage = () => {
                   d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.1 14.97 1 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"
                 />
               </svg>
-              Google
+              {socialLoading === "google" ? "Connecting..." : "Google"}
             </Button>
 
             {/* GitHub */}
             <Button
               type="button"
               variant="outline"
+              disabled={isLoading || !!socialLoading}
+              onClick={() => handleSocialLogin("github")}
               className="h-11 rounded-xl border-white/15 bg-white/5 text-white transition-all hover:border-white/25 hover:bg-white/10 hover:text-white"
             >
               <svg
@@ -250,7 +306,7 @@ const SignUpPage = () => {
               >
                 <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.84 1.23 1.84 1.23 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.95 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.65.25 2.87.13 3.17.77.84 1.23 1.91 1.23 3.22 0 4.62-2.8 5.64-5.48 5.94.43.37.81 1.1.81 2.22v3.3c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z" />
               </svg>
-              GitHub
+              {socialLoading === "github" ? "Connecting..." : "GitHub"}
             </Button>
           </div>
 
