@@ -4,7 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BriefcaseBusiness, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Building, Eye, EyeOff, Search, ShieldCheck } from "lucide-react";
+import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,9 +19,18 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
 
+const ROLES = [
+  { value: "seeker", label: "Job Seeker", icon: Search },
+  { value: "recruiter", label: "Recruiter", icon: Building },
+  { value: "admin", label: "Admin", icon: ShieldCheck },
+] as const;
+
+type Role = (typeof ROLES)[number]["value"];
+
 const SignUpPage = () => {
   const router = useRouter();
 
+  const [role, setRole] = useState<Role>("seeker");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState("");
@@ -44,8 +54,12 @@ const SignUpPage = () => {
         name,
         email,
         password,
+        role,
         callbackURL: "/",
       });
+
+      // Check signup response
+      console.log("Signup Response:", { data, error });
 
       if (error) {
         setIsError(true);
@@ -64,6 +78,7 @@ const SignUpPage = () => {
 
       setIsError(true);
       setMessage("Something went wrong. Please try again.");
+
     } finally {
       setIsLoading(false);
     }
@@ -138,6 +153,39 @@ const SignUpPage = () => {
 
           {/* Sign Up Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Account Type */}
+            <fieldset disabled={isLoading}>
+              <legend className="text-sm font-medium text-white/80">
+                I am a
+              </legend>
+
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {ROLES.map(({ value, label, icon: Icon }) => (
+                  <label
+                    key={value}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center text-xs font-medium transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40",
+                      role === value
+                        ? "border-brand/60 bg-brand/10 text-white"
+                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80",
+                      isLoading && "cursor-not-allowed opacity-60"
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value={value}
+                      checked={role === value}
+                      onChange={() => setRole(value)}
+                      className="sr-only"
+                    />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             {/* Full Name */}
             <div className="space-y-2">
