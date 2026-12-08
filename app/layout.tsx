@@ -61,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`dark ${geistSans.variable} ${geistMono.variable} ${manrope.variable} ${spaceMono.variable} ${plusJakartaSans.variable} ${instrumentSans.variable} ${interTight.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-page text-foreground">
-        <Suspense fallback={<SiteHeaderView pathname={null} />}>
+        <Suspense fallback={null}>
           <SiteHeader />
         </Suspense>
         {children}

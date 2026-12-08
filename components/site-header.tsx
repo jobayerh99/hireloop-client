@@ -9,7 +9,7 @@ import logo from "@/app/images/logo.png"
 import { Button } from "@/components/ui/button"
 import { MobileNav } from "@/components/mobile-nav"
 import { isNavActive, mainNav } from "@/lib/navigation"
-import { useSession,signOut } from "@/lib/auth-client"
+import { useSession, signOut } from "@/lib/auth-client"
 
 export function SiteHeaderView({ pathname }: { pathname: string | null }) {
 
@@ -67,31 +67,31 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
 
           <div className="flex items-center gap-4">
             {session?.user ?
-            <>
-            <span>Welcome, {session.user.name}</span>
-            <Button
-                nativeButton={false}
-                onClick={handleSignOut}
-                className="h-[52px] rounded-xl bg-brand px-6 text-[18px] font-medium text-brand-foreground shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] ring-1 ring-black/10 hover:bg-brand-hover"
-              >
-                Sign Out
-              </Button>
-            </>
-            : <>
-              <Link
-                href="/sign-in"
-                className="flex h-[58px] items-center rounded-xl px-6 text-[18px] font-semibold text-brand transition-colors outline-none hover:text-brand-hover focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
-              >
-                Sign In
-              </Link>
-              <Button
-                nativeButton={false}
-                render={<Link href="/sign-up" />}
-                className="h-[52px] rounded-xl bg-brand px-6 text-[18px] font-medium text-brand-foreground shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] ring-1 ring-black/10 hover:bg-brand-hover"
-              >
-                Get Started
-              </Button>
-            </>}
+              <>
+                <span>Welcome, {session.user.name}</span>
+                <Button
+                  nativeButton={false}
+                  onClick={handleSignOut}
+                  className="h-[52px] rounded-xl bg-brand px-6 text-[18px] font-medium text-brand-foreground shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] ring-1 ring-black/10 hover:bg-brand-hover"
+                >
+                  Sign Out
+                </Button>
+              </>
+              : <>
+                <Link
+                  href="/sign-in"
+                  className="flex h-[58px] items-center rounded-xl px-6 text-[18px] font-semibold text-brand transition-colors outline-none hover:text-brand-hover focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
+                >
+                  Sign In
+                </Link>
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/sign-up" />}
+                  className="h-[52px] rounded-xl bg-brand px-6 text-[18px] font-medium text-brand-foreground shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] ring-1 ring-black/10 hover:bg-brand-hover"
+                >
+                  Get Started
+                </Button>
+              </>}
           </div>
         </nav>
 
@@ -104,6 +104,10 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
 export function SiteHeader() {
   const pathname = usePathname()
 
+  // Hide Navbar on all dashboard routes
+  if (pathname?.startsWith("/dashboard")) {
+    return null;
+  }
 
 
   return <SiteHeaderView pathname={pathname} />
