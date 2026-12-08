@@ -63,10 +63,11 @@ const SignInPage = () => {
 
   return (
     <main className="relative isolate flex min-h-[calc(100svh_-_92px)] items-center justify-center overflow-hidden bg-page px-4 py-10 font-sans sm:min-h-[calc(100svh_-_102px)] sm:py-12 lg:min-h-[calc(100svh_-_110px)]">
+      
       {/* Background Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-brand/10 blur-[120px]"
+        className="pointer-events-none absolute -top-10 left-1/2 h-[900px] w-[700px] -translate-x-1/2 rounded-full bg-brand/20 blur-[120px]"
       />
 
       {/* Sign In Card */}
