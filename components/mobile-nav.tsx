@@ -16,10 +16,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { isNavActive, mainNav } from "@/lib/navigation"
+import { useSession } from "@/lib/auth-client"
+import { getMainNav, isNavActive } from "@/lib/navigation"
+
+
 
 export function MobileNav({ pathname }: { pathname: string | null }) {
   const [open, setOpen] = useState(false)
+
+  const { data: session } = useSession();
+
+  const userRole = session?.user?.role || "seeker";
+  const mainNav = getMainNav(userRole);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

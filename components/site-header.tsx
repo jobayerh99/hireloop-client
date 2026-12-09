@@ -8,18 +8,21 @@ import { cn } from "cn"
 import logo from "@/app/images/logo.png"
 import { Button } from "@/components/ui/button"
 import { MobileNav } from "@/components/mobile-nav"
-import { isNavActive, mainNav } from "@/lib/navigation"
 import { useSession, signOut } from "@/lib/auth-client"
+import { getMainNav, isNavActive } from "@/lib/navigation"
+
 
 export function SiteHeaderView({ pathname }: { pathname: string | null }) {
 
   const { data: session } = useSession();
 
+  const userRole = session?.user?.role || "seeker";
+  const mainNav = getMainNav(userRole);
+
   const handleSignOut = async () => {
     await signOut()
   }
 
-  console.log(session);
   return (
     <header className="sticky top-0 z-50 w-full px-4 pb-3 pt-4 sm:px-6 lg:px-[60px] lg:pt-6">
       <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center justify-between gap-6 rounded-[16px] bg-surface px-4 sm:h-[74px] sm:px-6">
