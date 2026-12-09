@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useActionState } from "react"
+import React, { useState } from "react"
 import Link from "next/link"
 import {
     ArrowRight,
@@ -25,9 +26,8 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
-import { createJob, type JobFormState } from "./actions"
-
-const initialState: JobFormState = { status: "idle" }
+import { createJob } from "@/lib/actions/jobs"
+import type { JobFormData } from "@/lib/types/job"
 
 const jobCategories = [
     "Engineering & Tech",
@@ -72,7 +72,85 @@ function FormSection({
 }
 
 export default function NewJobPage() {
-    const [state, formAction, isPending] = useActionState(createJob, initialState)
+    const [isPending, setIsPending] = useState(false)
+    const [message, setMessage] = useState("")
+    const [status, setStatus] = useState<"success" | "error" | "idle">("idle")
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+
+        const formElement = e.currentTarget
+
+        try {
+            setIsPending(true)
+            setMessage("")
+            setStatus("idle")
+
+            // Step 1: Collect all form data
+            const formData = new FormData(formElement)
+
+            // Step 2: Create job data object
+            const jobData: JobFormData = {
+                title: String(formData.get("title") ?? "").trim(),
+
+                company: String(formData.get("company") ?? "").trim(),
+
+                category: String(formData.get("category") ?? ""),
+
+                type: String(formData.get("type") ?? ""),
+
+                isRemote: formData.get("isRemote") === "on",
+
+                location: String(formData.get("location") ?? "").trim(),
+
+                deadline: String(formData.get("deadline") || "") || null,
+
+                minSalary: Number(formData.get("minSalary") || 0),
+
+                maxSalary: Number(formData.get("maxSalary") || 0),
+
+                salaryFrequency: String(
+                    formData.get("salaryFrequency") || "per hour"
+                ),
+
+                responsibilities: String(
+                    formData.get("responsibilities") ?? ""
+                ).trim(),
+
+                requirements: String(
+                    formData.get("requirements") ?? ""
+                ).trim(),
+            }
+
+            // Step 3: Check collected form data
+            console.log("Job Data:", jobData)
+
+            // Step 4: Send data to backend API
+            const result = await createJob(jobData)
+
+            console.log("CreateJob result:", result)
+
+            // Step 5: Show success message
+            setStatus("success")
+            setMessage(result.message || "Job published successfully.")
+
+            // Step 6: Reset form after successful submission
+            formElement.reset()
+
+        } catch (error) {
+            console.error("Create Job Error:", error)
+
+            setStatus("error")
+
+            setMessage(
+                error instanceof Error
+                    ? error.message
+                    : "Could not publish the job. Please try again."
+            )
+        } finally {
+            setIsPending(false)
+        }
+    }
 
     return (
         <div className="mx-auto w-full max-w-[1128px] px-6 py-6">
@@ -91,36 +169,35 @@ export default function NewJobPage() {
                         <ChevronRight className="size-3 text-[#5a5a60]" aria-hidden="true" />
                         <span className="text-[#c3c0ff]">Create New Listing</span>
                     </nav>
+
                     <h1 className="mt-1 text-[32px] leading-tight font-medium text-white">
                         Post a New Job
                     </h1>
+
                     <p className="mt-1 max-w-2xl text-[13px] text-[#a0a0ab]">
                         Fill in the position specifications to attract qualified talent
                         across our network.
                     </p>
                 </div>
-
-
             </div>
 
-            {state.status !== "idle" && (
+            {status !== "idle" && (
                 <div
-                    role={state.status === "error" ? "alert" : "status"}
+                    role={status === "error" ? "alert" : "status"}
                     aria-live="polite"
                     className={
-                        state.status === "error"
+                        status === "error"
                             ? "mt-5 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
                             : "mt-5 rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm text-white"
                     }
                 >
-                    {state.message}
+                    {message}
                 </div>
             )}
 
             <form
                 id="new-job-form"
-                key={state.submittedAt ?? "new-job"}
-                action={formAction}
+                onSubmit={handleSubmit}
                 className="mt-6 flex flex-col gap-6"
             >
                 <FormSection step={1} title="Basic Information">
@@ -355,6 +432,7 @@ export default function NewJobPage() {
                         </Field>
                     </FieldGroup>
                 </FormSection>
+
                 <section>
                     <Button
                         type="submit"
