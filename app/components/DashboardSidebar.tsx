@@ -47,9 +47,9 @@ const menuItemsByRole: Record<DashboardRole, DashboardMenuItem[]> = {
     ],
     recruiter: [
         { id: "overview", name: "Dashboard", url: "/dashboard/recruiter", icon: LayoutDashboard },
+        { id: "add-job", name: "Add Job", url: "/dashboard/recruiter/jobs/new", icon: PlusCircle },
         { id: "company", name: "My Company", url: "/dashboard/recruiter/company", icon: Building },
         { id: "manage-jobs", name: "Manage Jobs", url: "/dashboard/recruiter/jobs", icon: Briefcase },
-        { id: "add-job", name: "Add Job", url: "/dashboard/recruiter/jobs/new", icon: PlusCircle },
         { id: "applications", name: "Applications", url: "/dashboard/recruiter/applications", icon: FileText },
         { id: "settings", name: "Settings", url: "/dashboard/recruiter/settings", icon: Settings },
     ],
