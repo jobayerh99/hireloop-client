@@ -5,13 +5,30 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupAction,
-    SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { useSession } from "@/lib/auth-client"
+
+const mentItemsByRole = {
+    seeker: [
+
+    ],
+    recruiter: [
+
+    ],
+    admin: [
+
+    ]
+}
 
 export function DashboardSidebar() {
+
+    const { data: session, isPending } = useSession()
+    const role = session?.user?.role || "seeker";
+
     return (
         <Sidebar>
             <SidebarHeader />
@@ -19,11 +36,18 @@ export function DashboardSidebar() {
                 <SidebarGroup />
                 <SidebarGroup />
                 <SidebarGroup>
-                    <SidebarGroupLabel>Application</SidebarGroupLabel>
-                    <SidebarGroupAction>
-                        <Plus /> <span className="sr-only">Add Project</span>
-                    </SidebarGroupAction>
-                    <SidebarGroupContent></SidebarGroupContent>
+                    <SidebarMenu>
+                        {
+                            // mentItemsByRole[role].map((iteam) => (
+                            //     <SidebarMenuItem key={iteam.id}>
+                            //         <SidebarMenuButton render={<a href={iteam.url} />}>
+                            //             <iteam.icon />
+                            //             <span>{iteam.name}</span>
+                            //         </SidebarMenuButton>
+                            //     </SidebarMenuItem>
+                            // ))
+                        }
+                    </SidebarMenu>
                 </SidebarGroup>
             </SidebarContent>
             <SidebarFooter />
