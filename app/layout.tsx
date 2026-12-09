@@ -9,7 +9,7 @@ import {
   Instrument_Sans,
   Inter_Tight,
 } from "next/font/google";
-import { SiteHeader, SiteHeaderView } from "@/components/site-header";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({
