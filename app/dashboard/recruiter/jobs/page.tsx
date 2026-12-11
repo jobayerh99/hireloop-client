@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import {
     Briefcase,
@@ -49,11 +49,12 @@ import {
 } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import type { JobFormData } from "@/lib/types/job"
+import { getJobs } from "@/lib/api/jobs"
 
 type JobStatus = "Active" | "Expired"
 
 type ManagedJob = JobFormData & {
-    id: string
+    _id: string
     applicantsCount: number
     status: JobStatus
     postedLabel: string
@@ -76,108 +77,7 @@ const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"]
 
 const salaryFrequencies = ["per hour", "per month", "per year"]
 
-const initialDummyJobs: ManagedJob[] = [
-    {
-        id: "job-1",
-        title: "Frontend Developer",
-        company: "HirePulse Network",
-        category: "Engineering & Tech",
-        type: "Full-time",
-        isRemote: true,
-        location: "New York, USA",
-        deadline: "2025-05-30",
-        minSalary: 25,
-        maxSalary: 40,
-        salaryFrequency: "per hour",
-        responsibilities:
-            "Build accessible, responsive React and Next.js interfaces for HirePulse talent workflows and collaborate closely with product designers.",
-        requirements:
-            "3+ years of TypeScript and React experience, strong Tailwind CSS fundamentals, and familiarity with modern app routers.",
-        applicantsCount: 34,
-        status: "Active",
-        postedLabel: "Posted 4d ago",
-    },
-    {
-        id: "job-2",
-        title: "Senior Product Designer",
-        company: "HirePulse Labs",
-        category: "Design",
-        type: "Full-time",
-        isRemote: false,
-        location: "London, UK (Hybrid)",
-        deadline: "2025-06-14",
-        minSalary: 90000,
-        maxSalary: 115000,
-        salaryFrequency: "per year",
-        responsibilities:
-            "Own end-to-end design systems, user flows, and interactive prototypes across recruiter and candidate surfaces.",
-        requirements:
-            "5+ years in SaaS product design, mastery of Figma component systems, and experience running usability research.",
-        applicantsCount: 19,
-        status: "Active",
-        postedLabel: "Posted 1w ago",
-    },
-    {
-        id: "job-3",
-        title: "DevOps Specialist",
-        company: "HirePulse Platform",
-        category: "Operations",
-        type: "Full-time",
-        isRemote: false,
-        location: "Berlin, Germany",
-        deadline: "2025-06-30",
-        minSalary: 95000,
-        maxSalary: 120000,
-        salaryFrequency: "per year",
-        responsibilities:
-            "Maintain Kubernetes clusters, CI/CD pipelines, observability dashboards, and zero-downtime deployment workflows.",
-        requirements:
-            "Hands-on experience with AWS/GCP, Terraform, Docker, and production incident response.",
-        applicantsCount: 12,
-        status: "Active",
-        postedLabel: "Posted 2w ago",
-    },
-    {
-        id: "job-4",
-        title: "Product Marketing Lead",
-        company: "HirePulse Network",
-        category: "Marketing",
-        type: "Full-time",
-        isRemote: true,
-        location: "EU/US",
-        deadline: "2025-07-15",
-        minSalary: 80000,
-        maxSalary: 105000,
-        salaryFrequency: "per year",
-        responsibilities:
-            "Craft go-to-market messaging, launch campaigns, and positioning for enterprise recruiting features.",
-        requirements:
-            "4+ years in B2B SaaS product marketing with proven track record driving pipeline and adoption.",
-        applicantsCount: 27,
-        status: "Active",
-        postedLabel: "Posted 5d ago",
-    },
-    {
-        id: "job-5",
-        title: "QA Automation Engineer",
-        company: "HirePulse Platform",
-        category: "Product",
-        type: "Part-time",
-        isRemote: false,
-        location: "Dublin, Ireland (Hybrid)",
-        deadline: "2025-05-01",
-        minSalary: 35,
-        maxSalary: 50,
-        salaryFrequency: "per hour",
-        responsibilities:
-            "Design and maintain end-to-end Playwright test suites and API contract verification across release pipelines.",
-        requirements:
-            "Strong Playwright/Cypress automation experience, TypeScript fluency, and CI integration skills.",
-        applicantsCount: 8,
-        status: "Expired",
-        postedLabel: "Closed",
-    },
-]
+
 
 function getCategoryStyle(category: string) {
     switch (category) {
@@ -273,17 +173,30 @@ const fieldStyles =
     "h-10 rounded-xl border-[#232327] bg-[#1e1e21] px-3.5 text-sm text-white placeholder:text-[#a0a0ab] focus-visible:border-brand/60"
 
 export default function ManageJobsPage() {
-    const [jobs, setJobs] = useState<ManagedJob[]>(initialDummyJobs)
     const [editingJob, setEditingJob] = useState<ManagedJob | null>(null)
+    const [jobs, setJobs] = useState<ManagedJob[]>([])
+
+    useEffect(() => {
+        const fetchJobs = async () => {
+            try {
+                const data = await getJobs()
+                setJobs(data)
+            } catch (error) {
+                console.error("Failed to fetch jobs:", error)
+            }
+        }
+
+        fetchJobs()
+    }, [])
 
     const handleDelete = (id: string) => {
-        setJobs((prev) => prev.filter((job) => job.id !== id))
+        setJobs((prev) => prev.filter((job) => job._id !== id))
     }
 
     const handleToggleStatus = (id: string) => {
         setJobs((prev) =>
             prev.map((job) => {
-                if (job.id !== id) return job
+                if (job._id !== id) return job
                 const nextStatus: JobStatus =
                     job.status === "Active" ? "Expired" : "Active"
                 return {
@@ -321,7 +234,7 @@ export default function ManageJobsPage() {
 
         setJobs((prev) =>
             prev.map((job) =>
-                job.id === editingJob.id ? { ...job, ...updatedFields } : job
+                job._id === editingJob._id ? { ...job, ...updatedFields } : job
             )
         )
         setEditingJob(null)
@@ -389,14 +302,14 @@ export default function ManageJobsPage() {
                                 <Plus className="size-4" aria-hidden="true" />
                                 New Job Post
                             </Button>
-                            <Button
+                            {/* <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setJobs(initialDummyJobs)}
                                 className="h-9 rounded-xl border-[#232327] bg-[#1f1f1f] px-4 text-sm text-white hover:bg-[#232327]"
                             >
                                 Restore Sample Data
-                            </Button>
+                            </Button> */}
                         </div>
                     </div>
                 ) : (
@@ -440,7 +353,7 @@ export default function ManageJobsPage() {
 
                                         return (
                                             <TableRow
-                                                key={job.id}
+                                                key={job._id}
                                                 className="h-[77px] border-[#232327] transition-colors hover:bg-[#1a1a1d]/70"
                                             >
                                                 {/* Job Title & Dept */}
@@ -507,11 +420,10 @@ export default function ManageJobsPage() {
                                                 {/* Applicants */}
                                                 <TableCell className="px-3 py-4">
                                                     <div
-                                                        className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-                                                            idx === 0
-                                                                ? "text-[#c3c0ff]"
-                                                                : "text-[#d4d4d8]"
-                                                        }`}
+                                                        className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${idx === 0
+                                                            ? "text-[#c3c0ff]"
+                                                            : "text-[#d4d4d8]"
+                                                            }`}
                                                     >
                                                         <Users className="size-4" aria-hidden="true" />
                                                         <span>{job.applicantsCount} Candidates</span>
@@ -542,11 +454,10 @@ export default function ManageJobsPage() {
                                                 {/* Deadline */}
                                                 <TableCell className="px-3 py-4">
                                                     <div
-                                                        className={`text-[13px] leading-5 font-medium ${
-                                                            isActive
-                                                                ? "text-white"
-                                                                : "text-[#a0a0ab]"
-                                                        }`}
+                                                        className={`text-[13px] leading-5 font-medium ${isActive
+                                                            ? "text-white"
+                                                            : "text-[#a0a0ab]"
+                                                            }`}
                                                     >
                                                         {formatDeadline(job.deadline)}
                                                     </div>
@@ -616,7 +527,7 @@ export default function ManageJobsPage() {
                                 const isActive = job.status === "Active"
 
                                 return (
-                                    <div key={job.id} className="space-y-4 p-4">
+                                    <div key={job._id} className="space-y-4 p-4">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex items-center gap-3">
                                                 <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#232327]">
@@ -703,11 +614,10 @@ export default function ManageJobsPage() {
                                                     Applicants
                                                 </div>
                                                 <div
-                                                    className={`mt-0.5 inline-flex items-center gap-1 font-semibold ${
-                                                        idx === 0
-                                                            ? "text-[#c3c0ff]"
-                                                            : "text-[#d4d4d8]"
-                                                    }`}
+                                                    className={`mt-0.5 inline-flex items-center gap-1 font-semibold ${idx === 0
+                                                        ? "text-[#c3c0ff]"
+                                                        : "text-[#d4d4d8]"
+                                                        }`}
                                                 >
                                                     <Users
                                                         className="size-3.5"
