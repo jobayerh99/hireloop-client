@@ -1,5 +1,6 @@
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "../components/DashboardSidebar";
+import { Toaster } from "@/components/ui/toast";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -9,6 +10,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             <SidebarInset>
                 <SidebarTrigger />
                 {children}
+                <Toaster />
             </SidebarInset>
         </SidebarProvider>
     );

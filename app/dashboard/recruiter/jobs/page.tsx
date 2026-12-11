@@ -50,10 +50,11 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import type { JobFormData } from "@/lib/types/job"
 import { getJobs } from "@/lib/api/jobs"
+import { DeleteJobDialog } from "@/app/components/DeleteJobDialog"
 
 type JobStatus = "Active" | "Expired"
 
-type ManagedJob = JobFormData & {
+export type ManagedJob = JobFormData & {
     _id: string
     applicantsCount: number
     status: JobStatus
@@ -189,9 +190,6 @@ export default function ManageJobsPage() {
         fetchJobs()
     }, [])
 
-    const handleDelete = (id: string) => {
-        setJobs((prev) => prev.filter((job) => job._id !== id))
-    }
 
     const handleToggleStatus = (id: string) => {
         setJobs((prev) =>
@@ -230,6 +228,7 @@ export default function ManageJobsPage() {
                 formData.get("responsibilities") ?? ""
             ).trim(),
             requirements: String(formData.get("requirements") ?? "").trim(),
+            status: "Active",
         }
 
         setJobs((prev) =>
@@ -481,22 +480,11 @@ export default function ManageJobsPage() {
                                                             Update
                                                         </button>
 
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleDelete(job.id)}
-                                                            aria-label={`Delete ${job.title}`}
-                                                            title={`Delete ${job.title}`}
-                                                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#1f1f1f] text-[#a0a0ab] transition-colors hover:bg-destructive/20 hover:text-destructive"
-                                                        >
-                                                            <Trash2
-                                                                className="size-4"
-                                                                aria-hidden="true"
-                                                            />
-                                                        </button>
+                                                        <DeleteJobDialog job={job} />
 
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleToggleStatus(job.id)}
+                                                            onClick={() => handleToggleStatus(job._id)}
                                                             aria-label={`Toggle status for ${job.title}`}
                                                             title={
                                                                 isActive
@@ -653,18 +641,11 @@ export default function ManageJobsPage() {
                                                 Update
                                             </button>
 
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDelete(job.id)}
-                                                aria-label={`Delete ${job.title}`}
-                                                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#1f1f1f] text-[#a0a0ab] transition-colors hover:bg-destructive/20 hover:text-destructive"
-                                            >
-                                                <Trash2 className="size-4" aria-hidden="true" />
-                                            </button>
+                                            <DeleteJobDialog job={job} />
 
                                             <button
                                                 type="button"
-                                                onClick={() => handleToggleStatus(job.id)}
+                                                onClick={() => handleToggleStatus(job._id)}
                                                 aria-label={`Toggle status for ${job.title}`}
                                                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#1f1f1f] text-[#a1a4aa] transition-colors hover:text-white"
                                             >
@@ -695,7 +676,7 @@ export default function ManageJobsPage() {
                 >
                     {editingJob && (
                         <form
-                            key={editingJob.id}
+                            key={editingJob._id}
                             onSubmit={handleSaveEdit}
                             className="flex h-full flex-col"
                         >

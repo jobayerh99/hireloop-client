@@ -11,4 +11,5 @@ export type JobFormData = {
     salaryFrequency: string
     responsibilities: string
     requirements: string
+    status: "Active" | "Expired"
 }

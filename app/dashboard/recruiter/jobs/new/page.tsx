@@ -28,6 +28,8 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { createJob } from "@/lib/actions/jobs"
 import type { JobFormData } from "@/lib/types/job"
+import { toast } from "@/components/ui/toast"
+import { useRouter } from "next/navigation"
 
 const jobCategories = [
     "Engineering & Tech",
@@ -75,6 +77,7 @@ export default function NewJobPage() {
     const [isPending, setIsPending] = useState(false)
     const [message, setMessage] = useState("")
     const [status, setStatus] = useState<"success" | "error" | "idle">("idle")
+    const router = useRouter();
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -120,6 +123,7 @@ export default function NewJobPage() {
                 requirements: String(
                     formData.get("requirements") ?? ""
                 ).trim(),
+                status: "Active",
             }
 
             // Step 3: Check collected form data
@@ -133,6 +137,14 @@ export default function NewJobPage() {
             // Step 5: Show success message
             setStatus("success")
             setMessage(result.message || "Job published successfully.")
+
+            if (result.insertedId) {
+                toast.add({
+                    title: "Job Created",
+                    description: "The job has been successfully created.",
+                })
+                router.push('/dashboard/recruiter/jobs')
+            }
 
             // Step 6: Reset form after successful submission
             formElement.reset()
@@ -150,6 +162,7 @@ export default function NewJobPage() {
         } finally {
             setIsPending(false)
         }
+
     }
 
     return (
