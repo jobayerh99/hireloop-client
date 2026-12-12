@@ -25,7 +25,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { PageHeader } from "@/app/components/dashboard/PageHeader"
 
-import { createJob } from "@/lib/actions/jobs"
+
 import type { JobPayload } from "@/lib/types/job"
 import {
     JOB_CATEGORIES,
@@ -43,6 +43,7 @@ import {
 } from "@/lib/styles"
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
+import { createJob } from "@/lib/api/jobs"
 
 function FormSection({
     step,
