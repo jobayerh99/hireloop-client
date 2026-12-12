@@ -10,7 +10,6 @@ import {
     Settings,
     Users,
     Wallet,
-    type LucideIcon,
 } from "lucide-react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
@@ -26,15 +25,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useSession } from "@/lib/auth-client"
-
-type DashboardRole = "seeker" | "recruiter" | "admin"
-
-export type DashboardMenuItem = {
-    id: string
-    name: string
-    url: string
-    icon: LucideIcon
-}
+import type { DashboardMenuItem, DashboardRole } from "@/lib/types/navigation"
 
 const menuItemsByRole: Record<DashboardRole, DashboardMenuItem[]> = {
     seeker: [

@@ -1,3 +1,6 @@
+export type JobStatus = "Active" | "Expired"
+
+/** Fields collected by the create/edit job forms. */
 export type JobFormData = {
     title: string
     company: string
@@ -11,5 +14,17 @@ export type JobFormData = {
     salaryFrequency: string
     responsibilities: string
     requirements: string
-    status: "Active" | "Expired"
+}
+
+/** Payload sent to the API when creating a job. */
+export type JobPayload = JobFormData & {
+    status: JobStatus
+}
+
+/** A job as returned by the jobs API and rendered in the manage table. */
+export type ManagedJob = JobFormData & {
+    _id: string
+    status: JobStatus
+    applicantsCount: number
+    postedLabel: string
 }

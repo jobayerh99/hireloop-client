@@ -2,12 +2,10 @@
 "use client"
 
 import React, { useState } from "react"
-import Link from "next/link"
 import {
     ArrowRight,
     Building2,
     Calendar,
-    ChevronRight,
     DollarSign,
     Laptop,
     MapPin,
@@ -25,33 +23,26 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { PageHeader } from "@/app/components/dashboard/PageHeader"
 
 import { createJob } from "@/lib/actions/jobs"
-import type { JobFormData } from "@/lib/types/job"
+import type { JobPayload } from "@/lib/types/job"
+import {
+    JOB_CATEGORIES,
+    JOB_TYPES,
+    SALARY_FREQUENCIES,
+} from "@/lib/jobs/constants"
+import {
+    formField,
+    formFieldWithIcon,
+    formSelect,
+    formTextarea,
+    narrowPageContainer,
+    primaryButtonLarge,
+    remoteSwitch,
+} from "@/lib/styles"
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
-
-const jobCategories = [
-    "Engineering & Tech",
-    "Design",
-    "Product",
-    "Marketing",
-    "Sales",
-    "Finance",
-    "Operations",
-    "Customer Support",
-    "Human Resources",
-    "Other",
-]
-
-const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"]
-
-const salaryFrequencies = ["per hour", "per month", "per year"]
-
-const fieldStyles =
-    "h-11 rounded-xl border-transparent bg-[#1e1e21] px-4 text-sm text-white placeholder:text-[#a0a0ab] focus-visible:border-brand/50 dark:bg-[#1e1e21]"
-
-const iconFieldStyles = `${fieldStyles} pl-11`
 
 function FormSection({
     step,
@@ -93,7 +84,7 @@ export default function NewJobPage() {
             const formData = new FormData(formElement)
 
             // Step 2: Create job data object
-            const jobData: JobFormData = {
+            const jobData: JobPayload = {
                 title: String(formData.get("title") ?? "").trim(),
 
                 company: String(formData.get("company") ?? "").trim(),
@@ -166,33 +157,15 @@ export default function NewJobPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-[1128px] px-6 py-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <nav
-                        aria-label="Breadcrumb"
-                        className="flex items-center gap-2 text-xs text-[#a0a0ab]"
-                    >
-                        <Link
-                            href="/dashboard/recruiter/jobs"
-                            className="transition-colors hover:text-white"
-                        >
-                            Manage Jobs
-                        </Link>
-                        <ChevronRight className="size-3 text-[#5a5a60]" aria-hidden="true" />
-                        <span className="text-[#c3c0ff]">Create New Listing</span>
-                    </nav>
-
-                    <h1 className="mt-1 text-[32px] leading-tight font-medium text-white">
-                        Post a New Job
-                    </h1>
-
-                    <p className="mt-1 max-w-2xl text-[13px] text-[#a0a0ab]">
-                        Fill in the position specifications to attract qualified talent
-                        across our network.
-                    </p>
-                </div>
-            </div>
+        <div className={narrowPageContainer}>
+            <PageHeader
+                breadcrumb={[
+                    { label: "Manage Jobs", href: "/dashboard/recruiter/jobs" },
+                    { label: "Create New Listing" },
+                ]}
+                title="Post a New Job"
+                description="Fill in the position specifications to attract qualified talent across our network."
+            />
 
             {status !== "idle" && (
                 <div
@@ -222,7 +195,7 @@ export default function NewJobPage() {
                                 name="title"
                                 required
                                 placeholder="e.g. Frontend Developer"
-                                className={fieldStyles}
+                                className={formField}
                             />
                         </Field>
 
@@ -239,7 +212,7 @@ export default function NewJobPage() {
                                         name="company"
                                         required
                                         placeholder="Your company name"
-                                        className={iconFieldStyles}
+                                        className={formFieldWithIcon}
                                     />
                                 </div>
                             </Field>
@@ -249,12 +222,12 @@ export default function NewJobPage() {
                                 <Select name="category" required>
                                     <SelectTrigger
                                         id="category"
-                                        className="h-11 w-full rounded-xl border-transparent bg-[#1e1e21] px-4 text-sm text-white data-placeholder:text-[#a0a0ab] dark:bg-[#1e1e21] dark:hover:bg-[#232327]"
+                                        className={formSelect}
                                     >
                                         <SelectValue placeholder="Select category" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {jobCategories.map((category) => (
+                                        {JOB_CATEGORIES.map((category) => (
                                             <SelectItem key={category} value={category}>
                                                 {category}
                                             </SelectItem>
@@ -267,7 +240,7 @@ export default function NewJobPage() {
                         <Field className="gap-1">
                             <FieldTitle>Job Type *</FieldTitle>
                             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                {jobTypes.map((type) => (
+                                {JOB_TYPES.map((type) => (
                                     <label key={type} className="relative">
                                         <input
                                             type="radio"
@@ -309,7 +282,7 @@ export default function NewJobPage() {
                                 id="isRemote"
                                 name="isRemote"
                                 aria-label="Remote work allowed"
-                                className="data-[size=default]:h-6 data-[size=default]:w-11 data-unchecked:bg-[#1f1f1f] data-checked:bg-brand [&_[data-slot=switch-thumb]]:size-5! [&_[data-slot=switch-thumb]]:bg-white!"
+                                className={remoteSwitch}
                             />
                         </div>
 
@@ -331,7 +304,7 @@ export default function NewJobPage() {
                                         name="location"
                                         required
                                         placeholder="New York, USA"
-                                        className={iconFieldStyles}
+                                        className={formFieldWithIcon}
                                     />
                                 </div>
                             </Field>
@@ -347,7 +320,7 @@ export default function NewJobPage() {
                                         id="deadline"
                                         name="deadline"
                                         type="date"
-                                        className={`${iconFieldStyles} [color-scheme:dark]`}
+                                        className={`${formFieldWithIcon} [color-scheme:dark]`}
                                     />
                                 </div>
                             </Field>
@@ -367,7 +340,7 @@ export default function NewJobPage() {
                                         type="number"
                                         min="0"
                                         placeholder="0"
-                                        className={iconFieldStyles}
+                                        className={formFieldWithIcon}
                                     />
                                 </div>
                             </Field>
@@ -385,7 +358,7 @@ export default function NewJobPage() {
                                         type="number"
                                         min="0"
                                         placeholder="0"
-                                        className={iconFieldStyles}
+                                        className={formFieldWithIcon}
                                     />
                                 </div>
                             </Field>
@@ -399,12 +372,12 @@ export default function NewJobPage() {
                                 >
                                     <SelectTrigger
                                         id="salaryFrequency"
-                                        className="h-11 w-full rounded-xl border-transparent bg-[#1e1e21] px-4 text-sm text-white dark:bg-[#1e1e21] dark:hover:bg-[#232327]"
+                                        className={formSelect}
                                     >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {salaryFrequencies.map((frequency) => (
+                                        {SALARY_FREQUENCIES.map((frequency) => (
                                             <SelectItem key={frequency} value={frequency}>
                                                 {frequency}
                                             </SelectItem>
@@ -427,7 +400,7 @@ export default function NewJobPage() {
                                 name="responsibilities"
                                 required
                                 placeholder="Describe the day-to-day responsibilities for this role..."
-                                className="min-h-[98px] rounded-xl border-transparent bg-[#1e1e21] p-4 text-sm text-white placeholder:text-[#a0a0ab] focus-visible:border-brand/50 dark:bg-[#1e1e21]"
+                                className={formTextarea}
                             />
                         </Field>
 
@@ -440,7 +413,7 @@ export default function NewJobPage() {
                                 name="requirements"
                                 required
                                 placeholder="List the qualifications and requirements for this role..."
-                                className="min-h-[98px] rounded-xl border-transparent bg-[#1e1e21] p-4 text-sm text-white placeholder:text-[#a0a0ab] focus-visible:border-brand/50 dark:bg-[#1e1e21]"
+                                className={formTextarea}
                             />
                         </Field>
                     </FieldGroup>
@@ -451,7 +424,7 @@ export default function NewJobPage() {
                         type="submit"
                         form="new-job-form"
                         disabled={isPending}
-                        className="h-11 shrink-0 rounded-xl bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover"
+                        className={primaryButtonLarge}
                     >
                         {isPending ? "Publishing..." : "Publish Job"}
                         <ArrowRight className="size-4" aria-hidden="true" />
