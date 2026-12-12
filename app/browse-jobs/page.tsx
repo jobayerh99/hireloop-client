@@ -1,25 +1,111 @@
-import { getJobs } from '@/lib/api/jobs';
-import React from 'react';
+import { Suspense } from "react"
+import { connection } from "next/server"
+import { Briefcase } from "lucide-react"
 
-const BrowseJobsPage = async ({searchParams}: {searchParams: Promise<{ [key: string]: string | string[] | undefined}>}) => {
+import { JobCard } from "@/app/components/browse-jobs/JobCard"
+import { JobFilters } from "@/app/components/browse-jobs/JobFilters"
+import { JobSearchBar } from "@/app/components/browse-jobs/JobSearchBar"
+import { JobsPagination } from "@/app/components/browse-jobs/JobsPagination"
+import { JobsToolbar } from "@/app/components/browse-jobs/JobsToolbar"
 
-    const search = await searchParams;
-    const urlSearch = new URLSearchParams(search as Record<string, string>);
-    const query = urlSearch.toString();
+import { getJobs } from "@/lib/api/jobs"
+import { buildJobFilterGroups } from "@/lib/jobs/filters"
+import { browseSurface } from "@/lib/styles"
+import type { ManagedJob } from "@/lib/types/job"
+import { cn } from "@/lib/utils"
 
-    console.log("Search params:",query);
-    const jobs = await getJobs(query)
+const JOBS_PER_PAGE = 6
+
+function EmptyJobs() {
+    return (
+        <div
+            className={cn(
+                "flex flex-col items-center justify-center px-6 py-16 text-center",
+                browseSurface
+            )}
+        >
+            <div className="flex size-12 items-center justify-center rounded-xl bg-[#222228] text-[#c3c0ff]">
+                <Briefcase className="size-6" aria-hidden="true" />
+            </div>
+            <h3 className="mt-4 text-base font-medium text-white">
+                No jobs found
+            </h3>
+            <p className="mt-1 max-w-sm text-sm text-[#a0a0ab]">
+                Try a different search term or adjust the filters.
+            </p>
+        </div>
+    )
+}
+
+function JobsSectionFallback() {
+    return (
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[296px_minmax(0,1fr)]">
+            <div className={cn("h-[420px] animate-pulse", browseSurface)} />
+            <div className="space-y-3">
+                <div className="h-7 w-56 animate-pulse rounded-md bg-white/5" />
+                {Array.from({ length: 3 }).map((_, index) => (
+                    <div
+                        key={index}
+                        className={cn("h-[140px] animate-pulse", browseSurface)}
+                    />
+                ))}
+            </div>
+        </div>
+    )
+}
+
+async function JobsSection() {
+    await connection()
+
+    let jobs: ManagedJob[] = []
+
+    try {
+        jobs = await getJobs()
+    } catch (error) {
+        console.error("Failed to load jobs:", error)
+    }
+
+    const filterGroups = buildJobFilterGroups(jobs)
+    const totalPages = Math.ceil(jobs.length / JOBS_PER_PAGE)
+    const visibleJobs = jobs.slice(0, JOBS_PER_PAGE)
 
     return (
-        <div>
-            <h1>BrowseJobsPage</h1>
-            <ul>
-                {jobs.map((job) => (
-                    <li key={job._id}>{job.title}</li>
-                ))}
-            </ul>
-        </div>
-    );
-};
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[296px_minmax(0,1fr)]">
+            <JobFilters groups={filterGroups} />
 
-export default BrowseJobsPage;
+            <section aria-labelledby="job-results-heading">
+                <JobsToolbar id="job-results-heading" count={jobs.length} />
+
+                {visibleJobs.length === 0 ? (
+                    <div className="mt-6">
+                        <EmptyJobs />
+                    </div>
+                ) : (
+                    <div className="mt-6 space-y-3">
+                        {visibleJobs.map((job) => (
+                            <JobCard key={job._id} job={job} />
+                        ))}
+                    </div>
+                )}
+
+                <JobsPagination totalPages={totalPages} />
+            </section>
+        </div>
+    )
+}
+
+export default function BrowseJobsPage() {
+    return (
+        <main className="flex-1 bg-page">
+            <h1 className="sr-only">Browse Jobs</h1>
+
+            <div className="mx-auto w-full max-w-[1440px] px-4 pt-2 pb-16 sm:px-6 lg:px-20">
+                <JobSearchBar />
+
+                <Suspense fallback={<JobsSectionFallback />}>
+                    <JobsSection />
+                </Suspense>
+            </div>
+        </main>
+    )
+}

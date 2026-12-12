@@ -28,3 +28,17 @@ export type ManagedJob = JobFormData & {
     applicantsCount: number
     postedLabel: string
 }
+
+export type JobFilterOption = {
+    label: string
+    value: string
+    count: number
+}
+
+export type JobFilterGroup = {
+    id: string
+    title: string
+    /** Single groups render radio inputs; multiple groups render checkboxes. */
+    selection: "single" | "multiple"
+    options: JobFilterOption[]
+}

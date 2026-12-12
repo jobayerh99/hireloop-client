@@ -63,3 +63,10 @@ export const iconButton =
 
 export const iconTile =
     "flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#232327]"
+
+/* Public pages */
+
+export const browseSurface =
+    "rounded-2xl border border-white/[0.07] bg-[#141418]"
+
+export const browseChip = "border border-white/10 bg-[#1a1a1f]"
