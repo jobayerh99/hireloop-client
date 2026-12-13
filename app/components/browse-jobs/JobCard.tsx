@@ -1,11 +1,12 @@
+'use client'
 import { Bookmark, Briefcase, MapPin, Wallet } from "lucide-react"
-
 import { browseSurface } from "@/lib/styles"
 import { formatCompensation, formatLocation } from "@/lib/jobs/format"
 import type { ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
 
 import { JobTag } from "./JobTag"
+import { useRouter } from "next/navigation"
 
 type JobCardProps = {
     job: ManagedJob
@@ -22,13 +23,23 @@ function getCompanyInitials(company: string) {
     return initials || "HL"
 }
 
+
+
 export function JobCard({ job }: JobCardProps) {
+
+    const router = useRouter()
+
+    const handleViewJobDetails = (jobId: string) => {
+        router.push(`/browse-jobs/${jobId}`)
+    }
+
     return (
         <article
             className={cn(
                 "flex gap-4 p-5 transition-colors hover:border-white/15 sm:gap-5 sm:p-6",
                 browseSurface
             )}
+            onClick={() => handleViewJobDetails(job._id)}
         >
             <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-[#222228] text-sm font-semibold text-[#c3c0ff] sm:size-16 sm:text-lg">
                 {getCompanyInitials(job.company)}

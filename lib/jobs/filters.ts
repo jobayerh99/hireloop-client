@@ -17,18 +17,18 @@ export function buildJobFilterGroups(jobs: ManagedJob[]): JobFilterGroup[] {
             })),
         },
         {
-            id: "work-setup",
+            id: "isRemote",
             title: "Work Setup",
             selection: "multiple",
             options: [
                 {
                     label: "Remote",
-                    value: "remote",
+                    value: "true",
                     count: countWhere((job) => job.isRemote),
                 },
                 {
                     label: "On-site",
-                    value: "on-site",
+                    value: "false",
                     count: countWhere((job) => !job.isRemote),
                 },
             ],

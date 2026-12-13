@@ -2,8 +2,8 @@ import type { JobPayload, ManagedJob } from "@/lib/types/job"
 
 import { API_BASE_URL } from "./config"
 
-export const getJobs = async (query = ''): Promise<ManagedJob[]> => {
-    const res = await fetch(`${API_BASE_URL}/jobs?${query}`)
+export const getJobs = async (query = ""): Promise<ManagedJob[]> => {
+    const res = await fetch(`${API_BASE_URL}/jobs${query ? `?${query}` : ""}`)
 
     if (!res.ok) {
         throw new Error("Failed to fetch jobs")

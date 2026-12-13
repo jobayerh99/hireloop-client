@@ -54,18 +54,71 @@ function JobsSectionFallback() {
     )
 }
 
-async function JobsSection() {
+type BrowseJobsSearchParams = {
+    [key: string]: string | string[] | undefined
+}
+
+function buildJobsQueryString(searchParams: BrowseJobsSearchParams): string {
+    const params = new URLSearchParams()
+
+    for (const [key, value] of Object.entries(searchParams)) {
+        if (key === "isRemote") {
+            const values = (Array.isArray(value) ? value : [value]).filter(
+                (v): v is string => v === "true" || v === "false"
+            )
+            // Selecting both Remote and On-site means no restriction; only filter when one is selected.
+            if (values.length === 1) {
+                params.set("isRemote", values[0])
+            }
+            continue
+        }
+
+        if (Array.isArray(value)) {
+            value.forEach((item) => {
+                if (item.trim()) params.append(key, item.trim())
+            })
+        } else if (typeof value === "string" && value.trim()) {
+            params.set(key, value.trim())
+        }
+    }
+
+    return params.toString()
+}
+
+function SearchBarFallback() {
+    return (
+        <div
+            className={cn(
+                "h-[98px] animate-pulse p-5 sm:h-[106px] sm:p-6",
+                browseSurface
+            )}
+        />
+    )
+}
+
+async function JobsSection({
+    searchParams,
+}: {
+    searchParams: Promise<BrowseJobsSearchParams>
+}) {
     await connection()
 
+    const resolvedSearchParams = await searchParams
+    const query = buildJobsQueryString(resolvedSearchParams)
+
     let jobs: ManagedJob[] = []
+    let allJobs: ManagedJob[] | null = null
 
     try {
-        jobs = await getJobs()
+        ;[jobs, allJobs] = await Promise.all([
+            getJobs(query),
+            query ? getJobs().catch(() => null) : Promise.resolve(null),
+        ])
     } catch (error) {
         console.error("Failed to load jobs:", error)
     }
 
-    const filterGroups = buildJobFilterGroups(jobs)
+    const filterGroups = buildJobFilterGroups(allJobs ?? jobs)
     const totalPages = Math.ceil(jobs.length / JOBS_PER_PAGE)
     const visibleJobs = jobs.slice(0, JOBS_PER_PAGE)
 
@@ -94,16 +147,22 @@ async function JobsSection() {
     )
 }
 
-export default function BrowseJobsPage() {
+export default function BrowseJobsPage({
+    searchParams,
+}: {
+    searchParams: Promise<BrowseJobsSearchParams>
+}) {
     return (
         <main className="flex-1 bg-page">
             <h1 className="sr-only">Browse Jobs</h1>
 
             <div className="mx-auto w-full max-w-[1440px] px-4 pt-2 pb-16 sm:px-6 lg:px-20">
-                <JobSearchBar />
+                <Suspense fallback={<SearchBarFallback />}>
+                    <JobSearchBar />
+                </Suspense>
 
                 <Suspense fallback={<JobsSectionFallback />}>
-                    <JobsSection />
+                    <JobsSection searchParams={searchParams} />
                 </Suspense>
             </div>
         </main>

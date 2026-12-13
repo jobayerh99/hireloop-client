@@ -18,10 +18,11 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
-import { deleteJob } from "@/lib/actions/jobs"
+
 import { iconButton } from "@/lib/styles"
 import type { ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
+import { deleteJob } from "@/lib/api/jobs"
 
 type DeleteJobDialogProps = {
     job: ManagedJob
