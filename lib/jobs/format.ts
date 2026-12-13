@@ -49,3 +49,31 @@ export function formatDeadline(deadline: string | null) {
         year: "numeric",
     })
 }
+
+/** Short company monogram used when no logo image is available. */
+export function getCompanyInitials(company: string) {
+    const initials = company
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((word) => word[0]?.toUpperCase() ?? "")
+        .join("")
+
+    return initials || "HL"
+}
+
+/** Splits a plain-text field into display bullets on new lines or sentence ends. */
+export function splitIntoBullets(text: string) {
+    return text
+        .split(/\r?\n|(?<=[.!?])\s+/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+}
+
+/** Derives short requirement chips from a comma-separated requirements field. */
+export function getRequirementTags(requirements: string) {
+    return splitIntoBullets(requirements)
+        .flatMap((sentence) => sentence.split(","))
+        .map((tag) => tag.trim().replace(/^and\s+/i, "").replace(/\.$/, ""))
+        .filter(Boolean)
+}

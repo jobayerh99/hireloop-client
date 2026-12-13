@@ -1,0 +1,73 @@
+import { BadgeCheck, Bookmark, Clock } from "lucide-react"
+
+import { getCompanyInitials } from "@/lib/jobs/format"
+import { browseSurface } from "@/lib/styles"
+import type { ManagedJob } from "@/lib/types/job"
+import { cn } from "@/lib/utils"
+
+type JobDetailHeaderProps = {
+    job: ManagedJob
+}
+
+export function JobDetailHeader({ job }: JobDetailHeaderProps) {
+    const isActive = job.status === "Active"
+    const StatusIcon = isActive ? BadgeCheck : Clock
+
+    return (
+        <header
+            className={cn(
+                "flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between",
+                browseSurface
+            )}
+        >
+            <div className="flex items-center gap-5">
+                <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#1a1a1f] text-xl font-semibold text-[#c3c0ff] sm:size-20 sm:text-2xl">
+                    {getCompanyInitials(job.company)}
+                </div>
+
+                <div className="min-w-0">
+                    <h1 className="text-2xl leading-tight font-semibold text-[#ededef] sm:text-[32px]">
+                        {job.title}
+                    </h1>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="text-base font-semibold text-[#a0a0ab] sm:text-[22px]">
+                            {job.company}
+                        </span>
+                        <span
+                            className="hidden size-1 rounded-full bg-[#8e9192] sm:block"
+                            aria-hidden="true"
+                        />
+                        <span
+                            className={cn(
+                                "inline-flex items-center gap-1.5 text-[13px] font-semibold sm:text-base",
+                                isActive ? "text-[#22c55e]" : "text-[#a0a0ab]"
+                            )}
+                        >
+                            <StatusIcon className="size-4" aria-hidden="true" />
+                            {isActive ? "Actively hiring" : "Position closed"}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+                <button
+                    type="button"
+                    aria-label={`Save ${job.title}`}
+                    className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/[0.07] bg-[#222228] text-[#8e9192] transition-colors hover:text-white"
+                >
+                    <Bookmark className="size-4" aria-hidden="true" />
+                </button>
+
+                <button
+                    type="button"
+                    disabled={!isActive}
+                    className="h-12 flex-1 cursor-pointer rounded-lg bg-white px-5 text-base font-semibold text-[#0b0b0c] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60 lg:flex-none"
+                >
+                    {isActive ? "Apply Now" : "Applications Closed"}
+                </button>
+            </div>
+        </header>
+    )
+}
