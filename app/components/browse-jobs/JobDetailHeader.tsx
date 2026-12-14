@@ -1,9 +1,11 @@
+'use client'
 import { BadgeCheck, Bookmark, Clock } from "lucide-react"
-
 import { getCompanyInitials } from "@/lib/jobs/format"
 import { browseSurface } from "@/lib/styles"
 import type { ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
+import { useSession } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
 
 type JobDetailHeaderProps = {
     job: ManagedJob
@@ -12,6 +14,28 @@ type JobDetailHeaderProps = {
 export function JobDetailHeader({ job }: JobDetailHeaderProps) {
     const isActive = job.status === "Active"
     const StatusIcon = isActive ? BadgeCheck : Clock
+
+    const { data: session } = useSession()
+    const user = session?.user;
+
+    const router = useRouter()
+
+    const handleApplyNow = () => {
+        if(!user){
+            router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`)
+            return
+        }else{
+            // save rhe application to the database
+            // TODO: only send jobid and userId or email address for the application
+            const application = {
+                jobId: job._id,
+                userId: user.id,
+                email: user.email,
+                jobTitle: job.title,
+                companyName: job.company
+            }
+        }
+    }
 
     return (
         <header
@@ -61,6 +85,7 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
                 </button>
 
                 <button
+                    onClick={handleApplyNow}
                     type="button"
                     disabled={!isActive}
                     className="h-12 flex-1 cursor-pointer rounded-lg bg-white px-5 text-base font-semibold text-[#0b0b0c] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60 lg:flex-none"

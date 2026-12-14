@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 
 const SignInPage = () => {
@@ -26,7 +26,10 @@ const SignInPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const searchParams = useSearchParams()
+  const redirectTo = searchParams.get("redirectTo") ?? "/"
+
+  const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const formData = new FormData(e.currentTarget);
@@ -42,7 +45,7 @@ const SignInPage = () => {
         email,
         password,
         rememberMe: true,
-        callbackURL: "/",
+        callbackURL: redirectTo,
       });
 
       if (error) {
@@ -101,7 +104,7 @@ const SignInPage = () => {
 
         <CardContent className="space-y-6 px-6 pb-8 sm:px-8 sm:pb-9">
           {/* Email / Password Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSignIn} className="space-y-5">
             {/* Email */}
             <div className="space-y-2">
               <Label
