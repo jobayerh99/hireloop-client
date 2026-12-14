@@ -6,6 +6,7 @@ import type { ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
 import { useSession } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
+import { applyToAJob } from "@/lib/actions/applications"
 
 type JobDetailHeaderProps = {
     job: ManagedJob
@@ -20,11 +21,11 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
 
     const router = useRouter()
 
-    const handleApplyNow = () => {
+    const handleApplyNow = async() => {
         if(!user){
             router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`)
             return
-        }else{
+        }else if(user.role === 'seeker'){
             // save rhe application to the database
             // TODO: only send jobid and userId or email address for the application
             const application = {
@@ -34,6 +35,14 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
                 jobTitle: job.title,
                 companyName: job.company
             }
+
+            const result = await applyToAJob(application);
+            if(result.insertedId){
+                router.push("/browse-jobs")
+            }
+
+        }else{
+            console.log("user is not a job seeker");
         }
     }
 
