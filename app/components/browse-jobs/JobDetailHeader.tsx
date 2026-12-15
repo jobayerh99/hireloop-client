@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { BadgeCheck, Bookmark, Clock } from "lucide-react"
 
 import { useSession } from "@/lib/auth-client"
-import { applyToAJob } from "@/lib/actions/applications"
+import { applyToAJob, getApplicationsCount } from "@/lib/actions/applications"
 import { getCompanyInitials } from "@/lib/jobs/format"
 import { browseSurface } from "@/lib/styles"
 import type { JobApplicationPayload } from "@/lib/types/application"
@@ -37,40 +37,55 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
             setApplyError("Only job seeker accounts can apply to jobs.")
             return
         }
+        else if (user.role === 'seeker') {
 
-        const application: JobApplicationPayload = {
-            jobId: job._id,
-            jobTitle: job.title,
-            companyName: job.company,
-            category: job.category,
-            jobType: job.type,
-            isRemote: job.isRemote,
-            location: job.location,
-            userId: user.id,
-            applicantName: user.name ?? "",
-            email: user.email,
-            status: "Applied",
-            appliedAt: new Date().toISOString(),
-            archived: false,
-        }
+            // number of jobs applied by the user
 
-        setIsApplying(true)
-        setApplyError(null)
+            const countResult = await getApplicationsCount(`applicantId=${user.id}`)
 
-        try {
-            const result = await applyToAJob(application)
-
-            if (result.insertedId) {
-                router.push("/dashboard/seeker/applications")
+            // less more than 10 and not premium user
+            if (countResult.count >= 10) {
+                // redirect to the payment page
+                router.push('/payment')
                 return
+            } else {
+                const application: JobApplicationPayload = {
+                    jobId: job._id,
+                    jobTitle: job.title,
+                    companyName: job.company,
+                    category: job.category,
+                    jobType: job.type,
+                    isRemote: job.isRemote,
+                    location: job.location,
+                    userId: user.id,
+                    applicantName: user.name ?? "",
+                    email: user.email,
+                    status: "Applied",
+                    appliedAt: new Date().toISOString(),
+                    archived: false,
+                }
+
+                setIsApplying(true)
+                setApplyError(null)
+
+                try {
+                    const result = await applyToAJob(application)
+
+                    if (result.insertedId) {
+                        router.push("/dashboard/seeker/applications")
+                        return
+                    }
+
+                    setApplyError("Could not submit your application. Please try again.")
+                } catch (error) {
+                    console.error("Failed to submit application:", error)
+                    setApplyError("Could not submit your application. Please try again.")
+                } finally {
+                    setIsApplying(false)
+                }
             }
 
-            setApplyError("Could not submit your application. Please try again.")
-        } catch (error) {
-            console.error("Failed to submit application:", error)
-            setApplyError("Could not submit your application. Please try again.")
-        } finally {
-            setIsApplying(false)
+
         }
     }
 
@@ -131,8 +146,8 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
                         {!isActive
                             ? "Applications Closed"
                             : isApplying
-                              ? "Applying..."
-                              : "Apply Now"}
+                                ? "Applying..."
+                                : "Apply Now"}
                     </button>
                 </div>
 

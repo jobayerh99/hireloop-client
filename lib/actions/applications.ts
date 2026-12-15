@@ -1,5 +1,6 @@
 import type { JobApplicationPayload } from "@/lib/types/application"
 
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
 export type ApplyToJobResult = {
@@ -9,6 +10,11 @@ export type ApplyToJobResult = {
 
 export const getApplications = async (query = ""): Promise<ApplyToJobResult[]> => {
     const res = await fetch(`${BASE_URL}/applications?${query}`)
+    return res.json()
+}
+
+export const getApplicationsCount = async (query = ""): Promise<{count: number}> => {
+    const res = await fetch(`${BASE_URL}/applications/count?${query}`)
     return res.json()
 }
 
