@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Eye, EyeOff } from "lucide-react";
 
@@ -18,7 +18,7 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
 
 
-const SignInPage = () => {
+const SignInPageContent = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const router = useRouter();
@@ -258,5 +258,19 @@ const SignInPage = () => {
     </main>
   );
 };
+
+function SignInPageFallback() {
+  return (
+    <main className="flex min-h-[calc(100svh_-_92px)] items-center justify-center bg-page px-4 py-10 sm:min-h-[calc(100svh_-_102px)] sm:py-12 lg:min-h-[calc(100svh_-_110px)]">
+      <div className="h-[560px] w-full max-w-md animate-pulse rounded-3xl border border-white/10 bg-[#101012]/90" />
+    </main>
+  );
+}
+
+const SignInPage = () => (
+  <Suspense fallback={<SignInPageFallback />}>
+    <SignInPageContent />
+  </Suspense>
+);
 
 export default SignInPage;
