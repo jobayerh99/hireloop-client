@@ -1,12 +1,31 @@
+import type { JobApplicationPayload } from "@/lib/types/application"
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
-export async function applyToAJob (data) {
+export type ApplyToJobResult = {
+    acknowledged: boolean
+    insertedId: string
+}
+
+export const getApplications = async (query = ""): Promise<ApplyToJobResult[]> => {
+    const res = await fetch(`${BASE_URL}/applications?${query}`)
+    return res.json()
+}
+
+export async function applyToAJob(
+    data: JobApplicationPayload
+): Promise<ApplyToJobResult> {
     const response = await fetch(`${BASE_URL}/applications`, {
         method: "POST",
         headers: {
-            "Content-Type" : "application/json",
+            "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
     })
+
+    if (!response.ok) {
+        throw new Error("Failed to submit application")
+    }
+
     return response.json()
 }

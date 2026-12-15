@@ -1,12 +1,16 @@
-'use client'
+"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { BadgeCheck, Bookmark, Clock } from "lucide-react"
+
+import { useSession } from "@/lib/auth-client"
+import { applyToAJob } from "@/lib/actions/applications"
 import { getCompanyInitials } from "@/lib/jobs/format"
 import { browseSurface } from "@/lib/styles"
+import type { JobApplicationPayload } from "@/lib/types/application"
 import type { ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
-import { useSession } from "@/lib/auth-client"
-import { useRouter } from "next/navigation"
-import { applyToAJob } from "@/lib/actions/applications"
 
 type JobDetailHeaderProps = {
     job: ManagedJob
@@ -17,32 +21,56 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
     const StatusIcon = isActive ? BadgeCheck : Clock
 
     const { data: session } = useSession()
-    const user = session?.user;
-
+    const user = session?.user
     const router = useRouter()
 
-    const handleApplyNow = async() => {
-        if(!user){
+    const [isApplying, setIsApplying] = useState(false)
+    const [applyError, setApplyError] = useState<string | null>(null)
+
+    const handleApplyNow = async () => {
+        if (!user) {
             router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`)
             return
-        }else if(user.role === 'seeker'){
-            // save rhe application to the database
-            // TODO: only send jobid and userId or email address for the application
-            const application = {
-                jobId: job._id,
-                userId: user.id,
-                email: user.email,
-                jobTitle: job.title,
-                companyName: job.company
+        }
+
+        if (user.role !== "seeker") {
+            setApplyError("Only job seeker accounts can apply to jobs.")
+            return
+        }
+
+        const application: JobApplicationPayload = {
+            jobId: job._id,
+            jobTitle: job.title,
+            companyName: job.company,
+            category: job.category,
+            jobType: job.type,
+            isRemote: job.isRemote,
+            location: job.location,
+            userId: user.id,
+            applicantName: user.name ?? "",
+            email: user.email,
+            status: "Applied",
+            appliedAt: new Date().toISOString(),
+            archived: false,
+        }
+
+        setIsApplying(true)
+        setApplyError(null)
+
+        try {
+            const result = await applyToAJob(application)
+
+            if (result.insertedId) {
+                router.push("/dashboard/seeker/applications")
+                return
             }
 
-            const result = await applyToAJob(application);
-            if(result.insertedId){
-                router.push("/browse-jobs")
-            }
-
-        }else{
-            console.log("user is not a job seeker");
+            setApplyError("Could not submit your application. Please try again.")
+        } catch (error) {
+            console.error("Failed to submit application:", error)
+            setApplyError("Could not submit your application. Please try again.")
+        } finally {
+            setIsApplying(false)
         }
     }
 
@@ -84,23 +112,38 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
                 </div>
             </div>
 
-            <div className="flex items-center gap-3">
-                <button
-                    type="button"
-                    aria-label={`Save ${job.title}`}
-                    className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/[0.07] bg-[#222228] text-[#8e9192] transition-colors hover:text-white"
-                >
-                    <Bookmark className="size-4" aria-hidden="true" />
-                </button>
+            <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-3">
+                    <button
+                        type="button"
+                        aria-label={`Save ${job.title}`}
+                        className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/[0.07] bg-[#222228] text-[#8e9192] transition-colors hover:text-white"
+                    >
+                        <Bookmark className="size-4" aria-hidden="true" />
+                    </button>
 
-                <button
-                    onClick={handleApplyNow}
-                    type="button"
-                    disabled={!isActive}
-                    className="h-12 flex-1 cursor-pointer rounded-lg bg-white px-5 text-base font-semibold text-[#0b0b0c] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60 lg:flex-none"
-                >
-                    {isActive ? "Apply Now" : "Applications Closed"}
-                </button>
+                    <button
+                        onClick={handleApplyNow}
+                        type="button"
+                        disabled={!isActive || isApplying}
+                        className="h-12 flex-1 cursor-pointer rounded-lg bg-white px-5 text-base font-semibold text-[#0b0b0c] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60 lg:flex-none"
+                    >
+                        {!isActive
+                            ? "Applications Closed"
+                            : isApplying
+                              ? "Applying..."
+                              : "Apply Now"}
+                    </button>
+                </div>
+
+                {applyError && (
+                    <p
+                        role="alert"
+                        className="text-right text-xs font-medium text-[#ef4444]"
+                    >
+                        {applyError}
+                    </p>
+                )}
             </div>
         </header>
     )
