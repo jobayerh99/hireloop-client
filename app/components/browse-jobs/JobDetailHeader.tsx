@@ -11,6 +11,8 @@ import { browseSurface } from "@/lib/styles"
 import type { JobApplicationPayload } from "@/lib/types/application"
 import type { ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
+import { toast } from "@/components/ui/toast"
+import { getUserPremiumById } from "@/lib/api/users"
 
 type JobDetailHeaderProps = {
     job: ManagedJob
@@ -39,12 +41,17 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
         }
         else if (user.role === 'seeker') {
 
+            // is premium user
+
+            const premiumResult = await getUserPremiumById(user.id)
+            console.log(premiumResult);
+
             // number of jobs applied by the user
 
             const countResult = await getApplicationsCount(`applicantId=${user.id}`)
 
             // less more than 10 and not premium user
-            if (countResult.count >= 10) {
+            if (!premiumResult.premium && countResult.count >= 2) {
                 // redirect to the payment page
                 router.push('/payment')
                 return
@@ -72,7 +79,11 @@ export function JobDetailHeader({ job }: JobDetailHeaderProps) {
                     const result = await applyToAJob(application)
 
                     if (result.insertedId) {
-                        router.push("/dashboard/seeker/applications")
+                        toast.add({
+                            title: "Application Submited",
+                            description: "Your application has been submitted successfully." 
+                        })
+                        router.push("/browse-jobs")
                         return
                     }
 

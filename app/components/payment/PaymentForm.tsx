@@ -34,8 +34,11 @@ export function PaymentForm() {
                 Payment information
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
-                <div className="space-y-2">
+            <form 
+            action="/api/checkout_sessions"
+            method="POST"
+             className="space-y-5 p-5 sm:p-6">
+                {/* <div className="space-y-2">
                     <label
                         htmlFor="checkout-email"
                         className="text-[13px] leading-5 font-medium text-[#ededef]"
@@ -55,7 +58,7 @@ export function PaymentForm() {
                         We&apos;ll send your receipt and subscription details
                         here.
                     </p>
-                </div>
+                </div> */}
 
                 <div className="space-y-2">
                     <p className="text-[13px] leading-5 font-medium text-[#ededef]">
@@ -90,6 +93,7 @@ export function PaymentForm() {
 
                 <button
                     type="submit"
+                    role="link"
                     className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-semibold text-white transition-colors outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141418]"
                 >
                     <Lock className="size-4" aria-hidden="true" />
