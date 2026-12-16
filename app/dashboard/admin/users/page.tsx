@@ -1,5 +1,5 @@
-import { getUsers } from '@/lib/api/users';
-import React from 'react';
+
+import { getUsers } from '@/lib/core/server';
 
 const AdminUsersPage = async () => {
 
