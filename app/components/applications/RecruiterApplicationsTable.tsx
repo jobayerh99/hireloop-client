@@ -9,7 +9,8 @@ import {
     TableRow,
 } from "@/components/ui/table"
 
-import { formatRelativeTime, getInitials } from "@/lib/applications/format"
+import { formatRelativeTime } from "@/lib/applications/format"
+import { getInitials } from "@/lib/format"
 import type { ApplicationStatus, JobApplication } from "@/lib/types/application"
 
 import { ApplicationStatusBadge } from "./ApplicationStatusBadge"
