@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils"
 import { ApplicationStatCards } from "./ApplicationStatCards"
 import { ApplicationsPagination } from "./ApplicationsPagination"
 import { RecruiterApplicationsTable } from "./RecruiterApplicationsTable"
+import { updateApplicationStatus } from "@/lib/actions/applications"
 
 type StatusFilter = ApplicationStatus | "all"
 
@@ -87,18 +88,22 @@ export function RecruiterApplicationsView({
             ? "Applications submitted for this job will appear here."
             : "No applicants match your search or status filter."
 
-    const handleStatusChange = (
-        applicationId: string,
+    const handleStatusChange = async (
+        id: string,
         status: ApplicationStatus
     ) => {
-        // TODO: Persist the status once the applications API exposes an update endpoint.
-        setApplications((current) =>
-            current.map((application) =>
-                application._id === applicationId
-                    ? { ...application, status }
-                    : application
+
+        const result = await updateApplicationStatus(id, { status })
+
+        if (result.modifiedCount > 0) {
+            setApplications((current) =>
+                current.map((application) =>
+                    application._id === id
+                        ? { ...application, status }
+                        : application
+                )
             )
-        )
+        }
     }
 
     return (
