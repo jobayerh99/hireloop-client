@@ -4,7 +4,7 @@ import { API_BASE_URL } from "./config"
 
 
 export const getJobs = async (query = ""): Promise<ManagedJob[]> => {
-    const res = await fetch(`${API_BASE_URL}/jobs${query ? `?${query}` : ""}`)
+    const res = await fetch(`${API_BASE_URL}/jobs?${query}`)
 
     if (!res.ok) {
         throw new Error("Failed to fetch jobs")

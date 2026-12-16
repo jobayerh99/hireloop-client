@@ -9,6 +9,13 @@ export async function POST() {
 
     const userSession = await getSession()
 
+    if (!userSession?.user) {
+        return NextResponse.json(
+            { error: 'You must be signed in to check out.' },
+            { status: 401 }
+        )
+    }
+
     try {
         const headersList = await headers()
         const origin = headersList.get('origin')
@@ -24,9 +31,9 @@ export async function POST() {
             ],
             mode: 'payment',
             metadata: {
-                userId: userSession?.user.id
+                userId: userSession.user.id
             },
-            customer_email: userSession?.user.email,
+            customer_email: userSession.user.email,
             success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
             // Provide a name (for example, hosted_web_0001) to label this Checkout integration and measure its conversion independently
             integration_identifier: 'hire_loop_web_001',

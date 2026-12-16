@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { Briefcase, Globe, MapPin, Plus, Users } from "lucide-react"
+import { Briefcase, Globe, MapPin, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -35,6 +35,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { PageHeader } from "@/app/components/dashboard/PageHeader"
 import { JobActions } from "@/app/components/jobs/JobActions"
+import { JobApplicationsLink } from "@/app/components/jobs/JobApplicationsLink"
 import { JobCategoryIcon } from "@/app/components/jobs/JobCategoryIcon"
 import { JobStatusBadge } from "@/app/components/jobs/JobStatusBadge"
 import { JobTypeBadge } from "@/app/components/jobs/JobTypeBadge"
@@ -61,6 +62,8 @@ import {
 } from "@/lib/styles"
 import type { JobFormData, JobStatus, ManagedJob } from "@/lib/types/job"
 import { cn } from "@/lib/utils"
+import { getSession } from "@/lib/core/server"
+import { authClient } from "@/lib/auth-client"
 
 const tableColumns: { label: string; className?: string }[] = [
     { label: "Job Title & Dept", className: "px-5" },
@@ -93,19 +96,31 @@ function MobileMeta({
 export default function ManageJobsPage() {
     const [editingJob, setEditingJob] = useState<ManagedJob | null>(null)
     const [jobs, setJobs] = useState<ManagedJob[]>([])
+    const { data: session, isPending } = authClient.useSession();
+    const recruiterId = session?.user?.id
+    const visibleJobs = recruiterId ? jobs : []
 
     useEffect(() => {
+        if (isPending) return;
+
+        if (!recruiterId) return;
+
         const fetchJobs = async () => {
             try {
-                const data = await getJobs()
-                setJobs(data)
-            } catch (error) {
-                console.error("Failed to fetch jobs:", error)
-            }
-        }
+                const query = new URLSearchParams({
+                    recruiterId: recruiterId,
+                });
 
-        fetchJobs()
-    }, [])
+                const data = await getJobs(query.toString());
+
+                setJobs(data);
+            } catch (error) {
+                console.error("Failed to fetch jobs:", error);
+            }
+        };
+
+        fetchJobs();
+    }, [recruiterId, isPending]);
 
     const handleToggleStatus = (id: string) => {
         setJobs((prev) =>
@@ -128,7 +143,7 @@ export default function ManageJobsPage() {
         setJobs((prev) => prev.filter((job) => job._id !== id))
     }
 
-    const handleSaveEdit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSaveEdit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (!editingJob) return
 
@@ -136,6 +151,8 @@ export default function ManageJobsPage() {
         const updatedFields: JobFormData = {
             title: String(formData.get("title") ?? "").trim(),
             company: String(formData.get("company") ?? "").trim(),
+            recruiterId: editingJob.recruiterId,
+            companyId: editingJob.companyId,
             category: String(formData.get("category") ?? editingJob.category),
             type: String(formData.get("type") ?? editingJob.type),
             isRemote: formData.get("isRemote") === "on",
@@ -182,7 +199,7 @@ export default function ManageJobsPage() {
             />
 
             <div className={cn("mt-7 overflow-hidden", surfaceCard)}>
-                {jobs.length === 0 ? (
+                {visibleJobs.length === 0 ? (
                     <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                         <div className="flex size-12 items-center justify-center rounded-xl bg-[#232327] text-[#c3c0ff]">
                             <Briefcase className="size-6" aria-hidden="true" />
@@ -223,7 +240,7 @@ export default function ManageJobsPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {jobs.map((job, idx) => {
+                                    {visibleJobs.map((job) => {
                                         const category = getCategoryMeta(job.category)
                                         const isActive = job.status === "Active"
 
@@ -291,22 +308,10 @@ export default function ManageJobsPage() {
 
                                                 {/* Applicants */}
                                                 <TableCell className="px-3 py-4">
-                                                    <div
-                                                        className={cn(
-                                                            "inline-flex items-center gap-1.5 text-[13px] font-semibold",
-                                                            idx === 0
-                                                                ? "text-[#c3c0ff]"
-                                                                : "text-[#d4d4d8]"
-                                                        )}
-                                                    >
-                                                        <Users
-                                                            className="size-4"
-                                                            aria-hidden="true"
-                                                        />
-                                                        <span>
-                                                            {job.applicantsCount} Candidates
-                                                        </span>
-                                                    </div>
+                                                    <JobApplicationsLink
+                                                        jobId={job._id}
+                                                        count={job.applicantsCount}
+                                                    />
                                                 </TableCell>
 
                                                 {/* Status */}
@@ -351,7 +356,7 @@ export default function ManageJobsPage() {
 
                         {/* Mobile Card Layout (< md) */}
                         <div className="divide-y divide-[#232327] md:hidden">
-                            {jobs.map((job, idx) => {
+                            {visibleJobs.map((job) => {
                                 const category = getCategoryMeta(job.category)
 
                                 return (
@@ -421,20 +426,11 @@ export default function ManageJobsPage() {
                                             </MobileMeta>
 
                                             <MobileMeta label="Applicants">
-                                                <div
-                                                    className={cn(
-                                                        "mt-0.5 inline-flex items-center gap-1 font-semibold",
-                                                        idx === 0
-                                                            ? "text-[#c3c0ff]"
-                                                            : "text-[#d4d4d8]"
-                                                    )}
-                                                >
-                                                    <Users
-                                                        className="size-3.5"
-                                                        aria-hidden="true"
-                                                    />
-                                                    {job.applicantsCount} Candidates
-                                                </div>
+                                                <JobApplicationsLink
+                                                    jobId={job._id}
+                                                    count={job.applicantsCount}
+                                                    className="mt-0.5"
+                                                />
                                             </MobileMeta>
 
                                             <MobileMeta label="Deadline">
@@ -583,7 +579,7 @@ export default function ManageJobsPage() {
                                             <Input
                                                 id="edit-deadline"
                                                 name="deadline"
-                                                type="date"
+                                                type="date" scheme-dark
                                                 defaultValue={editingJob.deadline ?? ""}
                                                 className={`${formFieldCompact} [color-scheme:dark]`}
                                             />

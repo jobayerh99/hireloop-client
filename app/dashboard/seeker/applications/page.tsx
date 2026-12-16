@@ -1,4 +1,4 @@
-import { Suspense, type ComponentProps } from "react"
+import { Suspense } from "react"
 import { connection } from "next/server"
 
 import { ApplicationsView } from "@/app/components/applications/ApplicationsView"
@@ -45,11 +45,7 @@ async function ApplicationsContent() {
 
     return (
         <ApplicationsView
-            applications={
-                applications as unknown as ComponentProps<
-                    typeof ApplicationsView
-                >["applications"]
-            }
+            applications={applications}
             now={now.getTime()}
         />
     )

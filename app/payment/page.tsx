@@ -10,16 +10,7 @@ export const metadata: Metadata = {
         "Complete your HireLoop Pro subscription payment securely with Stripe.",
 }
 
-const PaymentPage = async ({ searchParams }: { searchParams: Promise<{ canceled?: string }> }) => {
-
-    const { canceled } = await searchParams
-
-    if (canceled) {
-        console.log(
-            'Order canceled -- continue to shop around and check out when you\'re ready.'
-        )
-    }
-
+const PaymentPage = () => {
     return (
         <main className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-12">
             <div className="mb-8 max-w-2xl">

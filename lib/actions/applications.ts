@@ -1,4 +1,7 @@
-import type { JobApplicationPayload } from "@/lib/types/application"
+import type {
+    JobApplication,
+    JobApplicationPayload,
+} from "@/lib/types/application"
 
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
@@ -8,7 +11,9 @@ export type ApplyToJobResult = {
     insertedId: string
 }
 
-export const getApplications = async (query = ""): Promise<ApplyToJobResult[]> => {
+export const getApplications = async (
+    query = ""
+): Promise<JobApplication[]> => {
     const res = await fetch(`${BASE_URL}/applications?${query}`)
     return res.json()
 }

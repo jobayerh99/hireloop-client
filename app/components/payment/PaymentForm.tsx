@@ -1,9 +1,6 @@
 "use client"
 
-import { useState } from "react"
-import { CreditCard, Info, Lock, ShieldCheck } from "lucide-react"
-
-import { Input } from "@/components/ui/input"
+import { CreditCard, Lock, ShieldCheck } from "lucide-react"
 
 import { checkoutPlan, formatUsd } from "@/lib/payments/plan"
 import { browseSurface } from "@/lib/styles"
@@ -12,16 +9,6 @@ import { cn } from "@/lib/utils"
 const price = formatUsd(checkoutPlan.price)
 
 export function PaymentForm() {
-    const [stripeNotice, setStripeNotice] = useState(false)
-
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-
-        // TODO: create a Stripe Checkout Session on the server and redirect
-        // the customer to `session.url` instead of showing this notice.
-        setStripeNotice(true)
-    }
-
     return (
         <section
             aria-labelledby="payment-heading"
@@ -34,10 +21,11 @@ export function PaymentForm() {
                 Payment information
             </h2>
 
-            <form 
-            action="/api/checkout_sessions"
-            method="POST"
-             className="space-y-5 p-5 sm:p-6">
+            <form
+                action="/api/checkout_sessions"
+                method="POST"
+                className="space-y-5 p-5 sm:p-6"
+            >
                 {/* <div className="space-y-2">
                     <label
                         htmlFor="checkout-email"
@@ -93,28 +81,11 @@ export function PaymentForm() {
 
                 <button
                     type="submit"
-                    role="link"
                     className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-semibold text-white transition-colors outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141418]"
                 >
                     <Lock className="size-4" aria-hidden="true" />
                     Pay {price}
                 </button>
-
-                {stripeNotice && (
-                    <p
-                        role="status"
-                        aria-live="polite"
-                        className="flex items-start gap-2 rounded-xl border border-brand/25 bg-brand/10 p-3 text-[12px] leading-5 text-[#c3c0ff]"
-                    >
-                        <Info
-                            className="mt-0.5 size-3.5 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Stripe checkout isn&apos;t connected yet. This button
-                        will open Stripe&apos;s secure payment page once billing
-                        is enabled.
-                    </p>
-                )}
 
                 <div className="flex items-center justify-center gap-1.5 text-[12px] leading-5 text-[#a0a0ab]">
                     <ShieldCheck

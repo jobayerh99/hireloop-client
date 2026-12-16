@@ -4,6 +4,8 @@ export type JobStatus = "Active" | "Expired"
 export type JobFormData = {
     title: string
     company: string
+    companyId?: string
+    recruiterId: string
     category: string
     type: string
     isRemote: boolean

@@ -44,6 +44,9 @@ import {
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 import { createJob } from "@/lib/api/jobs"
+import { strict } from "assert"
+import { string } from "better-auth"
+import { useSession } from "@/lib/auth-client"
 
 function FormSection({
     step,
@@ -66,6 +69,7 @@ function FormSection({
 }
 
 export default function NewJobPage() {
+    const { data: session } = useSession()
     const [isPending, setIsPending] = useState(false)
     const [message, setMessage] = useState("")
     const [status, setStatus] = useState<"success" | "error" | "idle">("idle")
@@ -89,6 +93,8 @@ export default function NewJobPage() {
                 title: String(formData.get("title") ?? "").trim(),
 
                 company: String(formData.get("company") ?? "").trim(),
+
+                recruiterId: String(session?.user.id) ?? "",
 
                 category: String(formData.get("category") ?? ""),
 
