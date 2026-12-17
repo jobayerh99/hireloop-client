@@ -16,3 +16,15 @@ export const getUserPremiumById = async (userId: string) => {
 
     return response.json();
 };
+
+
+export const updateUserRole = async (userId: string, role: "seeker" | "recruiter" | "admin") => {
+    const response = await fetch(`${API_BASE_URL}/users/${userId}/role`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type" : "application/json",
+        },
+        body: JSON.stringify({role})
+    })
+    return response.json()
+}

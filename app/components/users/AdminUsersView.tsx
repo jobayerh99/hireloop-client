@@ -22,6 +22,7 @@ import { USER_ROLE_META } from "@/lib/users/role"
 import { cn } from "@/lib/utils"
 
 import { AdminUsersTable } from "./AdminUsersTable"
+import { updateUserRole } from "@/lib/api/users"
 
 type RoleFilter = UserRole | "all"
 
@@ -77,13 +78,17 @@ export function AdminUsersView({
             ? "Registered accounts will appear here."
             : "No users match your search or role filter."
 
-    const handleRoleChange = (userId: string, role: UserRole) => {
-        // TODO: Persist the role change once the admin role mutation is wired up.
-        setUsers((current) =>
-            current.map((user) =>
-                user.id === userId ? { ...user, role } : user
+    const handleRoleChange = async (id: string, role: UserRole) => {
+
+        const res = await updateUserRole(id, role)
+
+        if (res.modifiedCount > 0) {
+            setUsers((current) =>
+                current.map((user) =>
+                    user.id === id ? { ...user, role } : user
+                )
             )
-        )
+        }
     }
 
     return (
